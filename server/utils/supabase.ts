@@ -1,13 +1,23 @@
 import { createClient } from '@supabase/supabase-js'
 
-/** Cliente com service role — usar SOMENTE no servidor. */
-export function useServiceClient() {
+const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
+
+function getConfig() {
   const config = useRuntimeConfig()
-  const url = process.env.SUPABASE_URL
-  if (!url || !config.supabaseServiceKey) {
-    throw createError({ statusCode: 500, statusMessage: 'Supabase não configurado' })
+  if (!config.supabaseUrl || !config.supabaseAnonKey || !config.supabaseServiceKey) {
+    throw createError({ statusCode: 500, statusMessage: 'Supabase não configurado (.env)' })
   }
-  return createClient(url, config.supabaseServiceKey, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  })
+  return config
+}
+
+/** Cliente com service role. Ignora o RLS. Usar SOMENTE no servidor. */
+export function useServiceClient() {
+  const c = getConfig()
+  return createClient(c.supabaseUrl, c.supabaseServiceKey, noSession)
+}
+
+/** Cliente anon para operações de auth (login, refresh, validar token). */
+export function useAnonClient() {
+  const c = getConfig()
+  return createClient(c.supabaseUrl, c.supabaseAnonKey, noSession)
 }
