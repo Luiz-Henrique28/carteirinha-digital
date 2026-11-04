@@ -77,6 +77,12 @@ CREATE POLICY passes_self_select ON semester_passes FOR SELECT
 
 CREATE POLICY settings_read ON app_settings FOR SELECT USING (true);
 
+-- Permissões de acesso aos roles do PostgREST (Supabase API)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT SELECT ON public.profiles, public.semester_passes, public.app_settings TO authenticated;
+GRANT SELECT ON public.app_settings TO anon;
+
 -- ===== Storage =====
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES
   ('avatars', 'avatars', false, 512000, ARRAY['image/jpeg','image/webp']),
