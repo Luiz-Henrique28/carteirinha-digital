@@ -1,75 +1,79 @@
-# Nuxt Minimal Starter
+# Carteirinha Digital Estudantil 🪪
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Sistema web full-stack para solicitação, emissão e validação de carteirinhas de transporte estudantil com controle semestral, mecanismo visual antifraude e suporte offline.
 
-## Setup
+---
 
-Make sure to install dependencies:
+## 🚀 Tecnologias
+
+- **Framework Full-Stack:** [Nuxt 3](https://nuxt.com/) (Vue 3 + Nitro Engine)
+- **Estilização:** [Tailwind CSS](https://tailwindcss.com/)
+- **Backend-as-a-Service:** [Supabase](https://supabase.com/) (PostgreSQL, Auth e Storage)
+- **Validação de Dados:** [Zod](https://zod.dev/) e validação binária de arquivos (*magic bytes*)
+
+---
+
+## 🔒 Princípios de Segurança e Regras
+
+- **Arquitetura Server-Side Only:** Toda a comunicação com o Supabase é feita exclusivamente pelas rotas de servidor (`server/api/*`). Chaves de serviço e tokens confidenciais nunca chegam ao cliente.
+- **Sessão Persistente de 180 dias:** Gerenciamento transparente via cookies `HttpOnly` com renovação de token no servidor.
+- **Validação de Documentos:** Proteção contra manipulação de extensões via verificação de assinatura binária de arquivos (PDF e JPEG/WebP).
+- **Controle Semestral Global:** Gestão do semestre vigente centralizada para evitar solicitações fora do período.
+
+Consulte o arquivo [PRD.md](./PRD.md) para detalhes completos dos requisitos e regras de negócio (`RN01` a `RN08`).
+
+---
+
+## 🛠️ Como Executar Localmente
+
+### 1. Clonar o repositório e instalar dependências
 
 ```bash
-# npm
+git clone https://github.com/Luiz-Henrique28/carteirinha-digital.git
+cd carteirinha-digital
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
 ```
 
-## Development Server
+### 2. Configurar o Banco de Dados (Supabase)
 
-Start the development server on `http://localhost:3000`:
+1. Crie um projeto no Supabase.
+2. Acesse o **SQL Editor** do Supabase e execute o script contido em:
+   ```
+   supabase/migrations/0001_init.sql
+   ```
+3. No painel do Supabase, acesse **Authentication > Providers > Email** e desative a opção **"Confirm email"** (o sistema utiliza autenticação via CPF).
+
+### 3. Configurar variáveis de ambiente
+
+Copie o arquivo de exemplo e preencha com as credenciais do seu projeto Supabase:
 
 ```bash
-# npm
+cp .env.example .env
+```
+
+Campos necessários no `.env`:
+```env
+NUXT_SUPABASE_URL=https://seu-projeto.supabase.co
+NUXT_SUPABASE_ANON_KEY=sua-anon-key
+NUXT_SUPABASE_SERVICE_KEY=sua-service-role-key
+```
+
+### 4. Iniciar o servidor de desenvolvimento
+
+```bash
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+A aplicação estará disponível em `http://localhost:3000`.
 
-Build the application for production:
+---
 
-```bash
-# npm
-npm run build
+## 🧪 Testando as APIs
 
-# pnpm
-pnpm build
+Uma coleção pronta para o **Postman** com todas as rotas de autenticação e exemplos de requisição está disponível no diretório:
 
-# yarn
-yarn build
-
-# bun
-bun run build
+```
+postman/carteirinha-auth.postman_collection.json
 ```
 
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Importe o arquivo no Postman e execute as requisições apontando para `http://localhost:3000`.
