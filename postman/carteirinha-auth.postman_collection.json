@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a8f4d912-3b7e-4c1a-9e21-88c1e742b001",
     "name": "Carteirinha Digital — API",
-    "description": "Coleção para testar as rotas de autenticação, cadastro e carteirinha estudantil no Postman.\n\nPré-requisito: rode `npm run dev` para subir o servidor em `http://localhost:3000`.\n\nNota sobre Cookies: o Postman gerencia automaticamente os cookies HttpOnly (`cd_at` e `cd_rt`) retornados pelo `/api/auth/register` e `/api/auth/login` nas chamadas seguintes para `localhost`.",
+    "description": "Coleção completa para testar as rotas de autenticação, aluno e administração da Carteirinha Digital no Postman.\n\nPré-requisito: rode `npm run dev` para subir o servidor em `http://localhost:3000`.\n\nNota sobre Cookies: o Postman gerencia automaticamente os cookies HttpOnly (`cd_at` e `cd_rt`) retornados pelo `/api/auth/register` e `/api/auth/login` nas chamadas seguintes para `localhost`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -19,6 +19,11 @@
     {
       "key": "password",
       "value": "senha12345",
+      "type": "string"
+    },
+    {
+      "key": "passId",
+      "value": "id-da-solicitacao-aqui",
       "type": "string"
     }
   ],
@@ -313,6 +318,197 @@
               ]
             },
             "description": "Usado para:\n1. Solicitação de renovação para um novo semestre aberto.\n2. Reenvio e correção caso o aluno tenha sido REJECTED (volta automaticamente para PENDING).\n\nExige sessão ativa de aluno. Se já houver passe PENDING ou APPROVED no semestre, retorna 409."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Administrador",
+      "item": [
+        {
+          "name": "3.1. Listar Solicitações (Fila de Triagem)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/passes?status=ALL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "passes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ALL",
+                  "description": "PENDING, APPROVED, REJECTED ou ALL"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Nome ou CPF (opcional)",
+                  "disabled": true
+                },
+                {
+                  "key": "semester",
+                  "value": "2027.1",
+                  "description": "Semestre específico (opcional)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Retorna contadores (`pending`, `approved`, `rejected`, `total`) e a lista de solicitações filtradas com dados do perfil do aluno. Exige role ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.2. Detalhes da Solicitação com Documentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/passes/{{passId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "passes",
+                "{{passId}}"
+              ]
+            },
+            "description": "Retorna os dados completos da solicitação e do perfil, além de Signed URLs temporárias (1 hora) para visualização da foto 3x4, RG, Residência e Matrícula. Exige role ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.3. Avaliar Solicitação - Aprovar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/passes/{{passId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "passes",
+                "{{passId}}",
+                "review"
+              ]
+            },
+            "description": "Aprova a solicitação, registrando quem avaliou e a data de aprovação. Exige role ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.4. Avaliar Solicitação - Reprovar com Motivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"admin_feedback\": \"Declaração de matrícula sem assinatura ou carimbo da instituição de ensino.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/passes/{{passId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "passes",
+                "{{passId}}",
+                "review"
+              ]
+            },
+            "description": "Reprova a solicitação. Exige `admin_feedback` com o motivo que será exibido para o aluno na tela dele. Exige role ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.5. Consultar Configurações Globais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            },
+            "description": "Retorna o semestre ativo (`active_semester`) e a cor do tema (`theme_color`). Exige role ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.6. Atualizar Semestre e Cor Temática",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active_semester\": \"2027.2\",\n  \"theme_color\": \"#10b981\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            },
+            "description": "Atualiza o semestre vigente global (ex: `2027.2`) e a cor temática oficial da carteirinha. Invalida o cache em memória imediatamente. Exige role ADMIN."
           },
           "response": []
         }

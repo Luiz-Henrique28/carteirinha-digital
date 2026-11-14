@@ -28,3 +28,7 @@ export async function getAppSettings(): Promise<AppSettings> {
 export async function getActiveSemester(): Promise<string> {
   return (await getAppSettings()).active_semester
 }
+
+export function invalidateSettingsCache() {
+  cache = null
+}
