@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     .from('semester_passes')
     .select(`
       *,
-      profiles!inner (
+      profiles:user_id!inner (
         id,
         full_name,
         cpf,

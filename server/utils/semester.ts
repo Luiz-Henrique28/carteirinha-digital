@@ -18,7 +18,8 @@ export async function getAppSettings(): Promise<AppSettings> {
     .single()
 
   if (error || !data) {
-    throw createError({ statusCode: 500, statusMessage: 'Configuração de semestre ausente' })
+    console.error('[getAppSettings] erro ao buscar app_settings:', error?.message || error)
+    throw createError({ statusCode: 500, statusMessage: error?.message || 'Configuração de semestre ausente' })
   }
 
   cache = { value: data, expiresAt: Date.now() + 60_000 }

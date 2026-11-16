@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
     total: allPasses?.length ?? 0
   }
 
-  // 2. Consulta detalhada das solicitações com JOIN em profiles
+  // 2. Consulta detalhada das solicitações com JOIN em profiles (especificando user_id)
   let dbQuery = sb
     .from('semester_passes')
     .select(`
@@ -49,7 +49,7 @@ export default defineEventHandler(async (event) => {
       reviewed_at,
       created_at,
       updated_at,
-      profiles!inner (
+      profiles:user_id!inner (
         id,
         full_name,
         cpf,
