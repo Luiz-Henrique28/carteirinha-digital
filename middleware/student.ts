@@ -1,5 +1,12 @@
-/** Áreas do aluno exigem sessão válida. A autorização real é feita no servidor. */
-export default defineNuxtRouteMiddleware(async () => {
+/** Áreas do aluno exigem sessão válida (ou carteirinha aprovada em cache quando offline). */
+export default defineNuxtRouteMiddleware(async (to) => {
   const user = await useAuth().fetchMe()
-  if (!user) return navigateTo('/')
+  if (user) return
+
+  if (to.path === '/aluno' && typeof navigator !== 'undefined' && !navigator.onLine) {
+    const canShowOffline = await useOfflineCard().checkAvailability()
+    if (canShowOffline) return
+  }
+
+  return navigateTo('/')
 })

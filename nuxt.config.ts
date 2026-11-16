@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxtjs/tailwindcss'],
+  modules: ['@nuxtjs/tailwindcss', '@vite-pwa/nuxt'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   // SPA: a sessão vive em cookies HttpOnly e o relógio/offline dependem do cliente.
@@ -21,8 +21,37 @@ export default defineNuxtConfig({
         {
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap'
-        }
+        },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
+        { rel: 'apple-touch-icon', href: '/pwa-192x192.png' }
       ]
+    }
+  },
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Carteirinha Digital — Ferreiros - PE',
+      short_name: 'Carteirinha',
+      description: 'Carteirinha Digital Estudantil da Prefeitura de Ferreiros - PE',
+      theme_color: '#1e4fd0',
+      background_color: '#f5f7fa',
+      display: 'standalone',
+      lang: 'pt-BR',
+      start_url: '/aluno',
+      icons: [
+        { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    },
+    generateSW: {
+      navigateFallback: '/',
+      // Nunca cachear rotas /api/* ou URLs assinadas no Service Worker para não vazar sessão/documentos.
+      navigateFallbackDenylist: [/^\/api\//],
+      globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}']
+    },
+    devOptions: {
+      enabled: false
     }
   },
   // Toda comunicação com o Supabase acontece no servidor (rotas /api/*).

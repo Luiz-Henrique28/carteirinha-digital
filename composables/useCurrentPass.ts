@@ -5,14 +5,29 @@ export function useCurrentPass() {
   const data = useState<CurrentPassResponse | null>('current-pass', () => null)
   const loading = ref(false)
   const error = ref<ApiError | null>(null)
+  const offline = useOfflineCard()
 
   async function refresh() {
     loading.value = true
     error.value = null
     try {
-      data.value = await api<CurrentPassResponse>('/api/passes/current')
+      const res = await api<CurrentPassResponse>('/api/passes/current')
+      data.value = res
+      if (res.status === 'APPROVED') {
+        await offline.syncApproved(res)
+      } else {
+        await offline.clear()
+      }
     } catch (e) {
-      error.value = e as ApiError
+      const apiErr = e as ApiError
+      if (apiErr.network) {
+        const cached = await offline.loadFallback()
+        if (cached) {
+          data.value = cached
+          return
+        }
+      }
+      error.value = apiErr
     } finally {
       loading.value = false
     }

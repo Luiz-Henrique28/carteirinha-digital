@@ -27,6 +27,7 @@ export function useAuth() {
     try {
       await $fetch('/api/auth/logout', { method: 'POST' })
     } finally {
+      await useOfflineCard().clear()
       user.value = null
       loaded.value = true
       await navigateTo('/')
