@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { ArrowLeft, ArrowRight, User } from 'lucide-vue-next'
+import type { LoginResponse } from '~/types/auth'
+import type { ApiError } from '~/composables/useApi'
+
+definePageMeta({ layout: 'auth', middleware: 'guest' })
+
+const entry = useEntryFlow()
+const auth = useAuth()
+
+// Sem CPF informado na entrada, volta para o início.
+if (!entry.cpf.value) await navigateTo('/')
+
+const password = ref('')
+const error = ref('')
+const loading = ref(false)
+
+async function submit() {
+  error.value = ''
+  if (!password.value) {
+    error.value = 'Digite sua senha.'
+    return
+  }
+  loading.value = true
+  try {
+    const res = await api<LoginResponse>('/api/auth/login', {
+      method: 'POST',
+      body: { cpf: entry.cpf.value, password: password.value }
+    })
+    auth.setUser(res.user)
+    await auth.fetchMe(true)
+    entry.clear()
+    await navigateTo(res.user.role === 'ADMIN' ? '/admin' : '/aluno')
+  } catch (e) {
+    const err = e as ApiError
+    error.value =
+      err.status === 429
+        ? 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+        : err.status === 401
+          ? 'CPF ou senha incorretos.'
+          : err.message
+  } finally {
+    loading.value = false
+  }
+}
+
+function changeCpf() {
+  entry.clear()
+  return navigateTo('/')
+}
+</script>
+
+<template>
+  <div class="card p-7 sm:p-8">
+    <NuxtLink to="/" class="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink" @click.prevent="changeCpf">
+      <ArrowLeft :size="16" aria-hidden="true" /> Voltar
+    </NuxtLink>
+    <div class="mt-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-brand" aria-hidden="true">
+      <User :size="24" />
+    </div>
+    <p class="eyebrow mt-5">CPF encontrado</p>
+    <h1 class="mt-2 text-2xl font-extrabold">Olá, {{ entry.firstName.value || 'aluno' }}!</h1>
+    <p class="mt-2 text-sm text-ink-soft">Digite sua senha para acessar a sua carteirinha.</p>
+
+    <form class="mt-6 space-y-5" novalidate @submit.prevent="submit">
+      <AppPasswordInput v-model="password" label="Senha" autocomplete="current-password" :error="error" />
+      <AppButton type="submit" block :loading="loading">
+        Entrar <ArrowRight :size="18" aria-hidden="true" />
+      </AppButton>
+    </form>
+
+    <button type="button" class="mt-5 w-full text-center text-sm font-semibold text-brand hover:underline" @click="changeCpf">
+      Não é você? Trocar de CPF
+    </button>
+  </div>
+</template>
