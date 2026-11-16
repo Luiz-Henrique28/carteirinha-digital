@@ -79,10 +79,25 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: `Erro ao buscar solicitações: ${error.message}` })
   }
 
+  // Miniaturas: URLs assinadas curtas; o caminho interno do bucket nunca sai do servidor.
+  const rows = items ?? []
+  const paths = [...new Set(rows.map((r: any) => r.profiles?.photo_path).filter(Boolean))] as string[]
+  const urlByPath = new Map<string, string>()
+  if (paths.length) {
+    const { data: signed } = await sb.storage.from('avatars').createSignedUrls(paths, 60 * 10)
+    signed?.forEach((s) => {
+      if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl)
+    })
+  }
+  const safeItems = rows.map((r: any) => {
+    const { photo_path, ...profile } = r.profiles
+    return { ...r, profiles: { ...profile, photo_url: photo_path ? (urlByPath.get(photo_path) ?? null) : null } }
+  })
+
   return {
     semester,
     counts,
-    items: items ?? []
+    items: safeItems
   }
 })
 
