@@ -34,3 +34,12 @@ export interface CurrentPassResponse {
   status: CurrentStatus
   valid_today?: boolean | null
 }
+
+/** Dados pré-preenchidos nos formulários de reenvio. */
+export interface ApplicationInitial {
+  full_name: string
+  phone: string
+  institution: string
+  course: string
+  days: Day[]
+}
