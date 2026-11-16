@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss', '@vite-pwa/nuxt'],
+  components: [{ path: '~/components', pathPrefix: false }],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   // SPA: a sessão vive em cookies HttpOnly e o relógio/offline dependem do cliente.
