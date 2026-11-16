@@ -3,6 +3,9 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  // SPA: a sessão vive em cookies HttpOnly e o relógio/offline dependem do cliente.
+  // O servidor Nitro continua servindo /api/*.
+  ssr: false,
   css: ['~/assets/css/main.css'],
   app: {
     head: {
