@@ -18,7 +18,6 @@ async function submit(fd: FormData) {
   loading.value = true
   try {
     // O semestre nunca é enviado: o servidor usa o semestre vigente.
-    fd.append('cpf', entry.cpf.value)
     const res = await api<{ user: LoginResponse['user']; session: boolean }>('/api/auth/register', {
       method: 'POST',
       body: fd

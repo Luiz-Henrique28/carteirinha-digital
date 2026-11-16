@@ -1,31 +1,24 @@
 <script setup lang="ts">
 import { Check, ShieldCheck } from 'lucide-vue-next'
-import type { Day } from '~/types/pass'
-
-export interface ApplicationInitial {
-  full_name: string
-  phone: string
-  institution: string
-  course: string
-  days: Day[]
-}
+import type { ApplicationInitial, Day } from '~/types/pass'
 
 const props = withDefaults(
   defineProps<{
-    /** register: cadastro novo · resubmit: reenvio completo após recusa */
-    mode: 'register' | 'resubmit'
-    cpf: string
+    /** register: cadastro novo · resubmit: reenvio completo após recusa · renew: novo semestre */
+    mode: 'register' | 'resubmit' | 'renew'
+    cpf?: string
     initial?: ApplicationInitial
     loading?: boolean
     error?: string
     submitLabel: string
     footerText: string
   }>(),
-  { loading: false }
+  { loading: false, cpf: '' }
 )
 const emit = defineEmits<{ submit: [data: FormData] }>()
 
 const isRegister = computed(() => props.mode === 'register')
+const isRenew = computed(() => props.mode === 'renew')
 
 const password = ref('')
 const fullName = ref(props.initial?.full_name ?? '')
@@ -52,6 +45,7 @@ function validate(): boolean {
     if (!photo.value) errors.photo = 'Envie a foto 3x4.'
     if (!idDoc.value) errors.idDoc = 'Envie o RG em PDF.'
   }
+  if (isRenew.value && !idDoc.value) errors.idDoc = 'Envie o RG em PDF para o novo semestre.'
   if (institution.value.trim().length < 2) errors.institution = 'Informe a instituição de ensino.'
   if (course.value.trim().length < 2) errors.course = 'Informe o curso.'
   if (days.value.length === 0) errors.days = 'Selecione ao menos um dia de aula.'
@@ -86,7 +80,7 @@ function submit() {
 <template>
   <form class="mx-auto w-full max-w-[860px] px-4 pb-36" novalidate @submit.prevent="submit">
     <!-- 01 -->
-    <section class="card mb-4 p-5 sm:p-6" aria-labelledby="sec-1">
+    <section v-if="!isRenew" class="card mb-4 p-5 sm:p-6" aria-labelledby="sec-1">
       <p class="eyebrow">01</p>
       <h2 id="sec-1" class="mb-4 text-lg font-extrabold">Acesso e dados pessoais</h2>
       <div class="grid gap-4 sm:grid-cols-2">
@@ -120,7 +114,7 @@ function submit() {
 
     <!-- 02 -->
     <section class="card mb-4 p-5 sm:p-6" aria-labelledby="sec-2">
-      <p class="eyebrow">02</p>
+      <p class="eyebrow">{{ isRenew ? '01' : '02' }}</p>
       <h2 id="sec-2" class="mb-4 text-lg font-extrabold">Dados escolares</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <AppInput v-model="institution" label="Instituição de ensino" :maxlength="120" :error="errors.institution" />
@@ -148,11 +142,17 @@ function submit() {
 
     <!-- 03 -->
     <section class="card mb-4 p-5 sm:p-6" aria-labelledby="sec-3">
-      <p class="eyebrow">03</p>
+      <p class="eyebrow">{{ isRenew ? '02' : '03' }}</p>
       <h2 id="sec-3" class="mb-1 text-lg font-extrabold">Documentação</h2>
       <p v-if="!isRegister" class="mb-4 text-sm text-ink-soft">
-        Seu RG e sua foto anteriores serão mantidos, a menos que você use “Trocar”. Comprovante de residência e declaração de matrícula
-        precisam ser enviados novamente.
+        <template v-if="isRenew">
+          Sua foto atual será mantida (use “Trocar” se quiser atualizá-la). Envie novamente o RG, o comprovante de residência e a
+          declaração de matrícula deste semestre.
+        </template>
+        <template v-else>
+          Seu RG e sua foto anteriores serão mantidos, a menos que você use “Trocar”. Comprovante de residência e declaração de
+          matrícula precisam ser enviados novamente.
+        </template>
       </p>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <AppFileUpload
@@ -169,8 +169,8 @@ function submit() {
           label="RG / documento com foto"
           kind="pdf"
           hint="PDF · até 1,2 MB"
-          :existing="!isRegister"
-          :required="isRegister"
+          :existing="mode === 'resubmit'"
+          :required="isRegister || isRenew"
           :error="errors.idDoc"
         />
         <AppFileUpload
