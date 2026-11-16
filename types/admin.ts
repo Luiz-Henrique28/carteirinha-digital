@@ -1,5 +1,7 @@
 import type { AppSettings, Day, PassStatus } from './pass'
 
+export type StatusFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'
+
 export interface AdminProfileSummary {
   id: string
   full_name: string
