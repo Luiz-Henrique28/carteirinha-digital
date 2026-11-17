@@ -4,12 +4,13 @@ import type { ApiError } from '~/composables/useApi'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
-const status = ref<StatusFilter>('ALL')
-const semester = ref<string>('')
-const page = ref(1)
-const search = ref('')
-const debounced = ref('')
-const data = ref<AdminListResponse | null>(null)
+// useState preserva filtros, busca e página atual ao ir para a revisão e voltar
+const status = useState<StatusFilter>('admin-passes-status', () => 'ALL')
+const semester = useState<string>('admin-passes-semester', () => '')
+const page = useState<number>('admin-passes-page', () => 1)
+const search = useState<string>('admin-passes-search', () => '')
+const debounced = useState<string>('admin-passes-debounced', () => '')
+const data = useState<AdminListResponse | null>('admin-passes-data', () => null)
 const loading = ref(false)
 const error = ref<ApiError | null>(null)
 
@@ -17,8 +18,11 @@ let timer: ReturnType<typeof setTimeout> | null = null
 watch(search, (v) => {
   if (timer) clearTimeout(timer)
   timer = setTimeout(() => {
-    page.value = 1
-    debounced.value = v.trim()
+    const next = v.trim()
+    if (next !== debounced.value) {
+      page.value = 1
+      debounced.value = next
+    }
   }, 350)
 })
 onBeforeUnmount(() => timer && clearTimeout(timer))
@@ -38,6 +42,11 @@ async function load() {
         ...(debounced.value ? { search: debounced.value } : {})
       }
     })
+    const totalPages = res.pagination?.totalPages ?? 1
+    if (page.value > totalPages) {
+      page.value = totalPages
+      return
+    }
     data.value = res
     markFresh()
     if (!semester.value) semester.value = res.semester
