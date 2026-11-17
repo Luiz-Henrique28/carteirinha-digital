@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Eye } from 'lucide-vue-next'
 import type { AdminPassItem } from '~/types/admin'
 
 const props = defineProps<{ items: AdminPassItem[] }>()
@@ -57,9 +57,18 @@ const dayText = (days: string[]) =>
             <td class="whitespace-nowrap px-4 py-3 text-ink-soft">{{ dayText(p.days_of_week) }}</td>
             <td class="px-4 py-3"><AppStatusBadge :status="p.status" /></td>
             <td class="px-4 py-3 text-right">
-              <AppButton :to="`/admin/revisao/${p.id}`" :variant="p.status === 'PENDING' ? 'primary' : 'secondary'" class="!min-h-10">
-                {{ p.status === 'PENDING' ? 'Revisar' : 'Ver detalhes' }}
+              <AppButton v-if="p.status === 'PENDING'" :to="`/admin/revisao/${p.id}`" class="!min-h-10">
+                Revisar
               </AppButton>
+              <NuxtLink
+                v-else
+                :to="`/admin/revisao/${p.id}`"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-ink-soft transition hover:bg-page hover:text-ink"
+                aria-label="Ver detalhes"
+                title="Ver detalhes"
+              >
+                <Eye :size="18" aria-hidden="true" />
+              </NuxtLink>
             </td>
           </tr>
         </tbody>

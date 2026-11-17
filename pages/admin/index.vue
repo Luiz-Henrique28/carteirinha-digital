@@ -5,6 +5,7 @@ import type { ApiError } from '~/composables/useApi'
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
 const status = ref<StatusFilter>('ALL')
+const semester = ref<string>('')
 const search = ref('')
 const debounced = ref('')
 const data = ref<AdminListResponse | null>(null)
@@ -22,9 +23,15 @@ async function load() {
   loading.value = true
   error.value = null
   try {
-    data.value = await api<AdminListResponse>('/api/admin/passes', {
-      query: { status: status.value, ...(debounced.value ? { search: debounced.value } : {}) }
+    const res = await api<AdminListResponse>('/api/admin/passes', {
+      query: {
+        status: status.value,
+        ...(semester.value ? { semester: semester.value } : {}),
+        ...(debounced.value ? { search: debounced.value } : {})
+      }
     })
+    data.value = res
+    if (!semester.value) semester.value = res.semester
   } catch (e) {
     error.value = e as ApiError
   } finally {
@@ -32,7 +39,7 @@ async function load() {
   }
 }
 
-watch([status, debounced], load)
+watch([status, semester, debounced], load)
 onMounted(load)
 </script>
 
@@ -40,7 +47,14 @@ onMounted(load)
   <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p class="eyebrow">Semestre vigente · {{ data?.semester ?? '—' }}</p>
+        <p class="eyebrow">
+          <template v-if="data?.active_semester && data.semester !== data.active_semester">
+            Histórico · {{ data.semester }} (vigente: {{ data.active_semester }})
+          </template>
+          <template v-else>
+            Semestre vigente · {{ data?.semester ?? '—' }}
+          </template>
+        </p>
         <h1 class="mt-1 text-2xl font-extrabold">Fila de triagem</h1>
         <p class="mt-1 text-sm text-ink-soft">Revise e acompanhe as solicitações de carteirinha.</p>
       </div>
@@ -54,7 +68,13 @@ onMounted(load)
       <AdminMetricCard label="Total no semestre" :value="data?.counts.total ?? 0" tone="neutral" />
     </div>
 
-    <PassFilters v-model:search="search" v-model:status="status" />
+    <PassFilters
+      v-model:search="search"
+      v-model:status="status"
+      v-model:semester="semester"
+      :semesters="data?.semesters ?? []"
+      :active-semester="data?.active_semester"
+    />
 
     <AppLoadingState v-if="loading && !data" text="Carregando solicitações..." />
     <AppErrorState v-else-if="error && !data" :message="error.message" @retry="load" />

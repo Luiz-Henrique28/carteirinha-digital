@@ -34,6 +34,8 @@ export interface AdminCounts {
 
 export interface AdminListResponse {
   semester: string
+  active_semester?: string
+  semesters?: string[]
   counts: AdminCounts
   items: AdminPassItem[]
 }

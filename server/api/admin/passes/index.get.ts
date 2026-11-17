@@ -18,9 +18,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Parâmetros de busca inválidos' })
   }
 
-  const semester = parsed.data.semester || (await getActiveSemester())
+  const activeSemester = await getActiveSemester()
+  const semester = parsed.data.semester || activeSemester
   const statusFilter = parsed.data.status
   const search = parsed.data.search
+
+  // Lista todos os semestres com solicitações + semestre vigente (mais recentes primeiro)
+  const { data: semRows } = await sb.from('semester_passes').select('semester')
+  const semesters = [...new Set([activeSemester, ...(semRows ?? []).map((r) => r.semester)])].sort((a, b) =>
+    b.localeCompare(a)
+  )
 
   // 1. Contadores gerais para os cards do Admin (para o semestre selecionado)
   const { data: allPasses } = await sb
@@ -96,6 +103,8 @@ export default defineEventHandler(async (event) => {
 
   return {
     semester,
+    active_semester: activeSemester,
+    semesters,
     counts,
     items: safeItems
   }
