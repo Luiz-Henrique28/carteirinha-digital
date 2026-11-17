@@ -8,6 +8,7 @@ interface AppSettings {
 }
 
 let cache: { value: AppSettings; expiresAt: number } | null = null
+let semestersCache: { value: string[]; expiresAt: number } | null = null
 
 export async function getAppSettings(): Promise<AppSettings> {
   if (cache && cache.expiresAt > Date.now()) return cache.value
@@ -32,4 +33,22 @@ export async function getActiveSemester(): Promise<string> {
 
 export function invalidateSettingsCache() {
   cache = null
+  semestersCache = null
+}
+
+export function invalidateSemestersCache() {
+  semestersCache = null
+}
+
+/** Lista semestres com solicitações + semestre vigente (cache de 60s). */
+export async function getAvailableSemesters(activeSemester: string): Promise<string[]> {
+  if (semestersCache && semestersCache.expiresAt > Date.now() && semestersCache.value.includes(activeSemester)) {
+    return semestersCache.value
+  }
+  const { data: semRows } = await useServiceClient().from('semester_passes').select('semester')
+  const list = [...new Set([activeSemester, ...(semRows ?? []).map((r) => r.semester)])].sort((a, b) =>
+    b.localeCompare(a)
+  )
+  semestersCache = { value: list, expiresAt: Date.now() + 60_000 }
+  return list
 }

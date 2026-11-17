@@ -26,21 +26,23 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Solicitação não encontrada' })
   }
 
-  // Gera Signed URLs temporárias (1 hora) para visualização dos documentos no painel
+  // Gera Signed URLs temporárias (1 hora): 1 chamada para avatar + 1 chamada em lote para os 3 PDFs
   const ONE_HOUR = 60 * 60
+  const docPaths = [pass.id_doc_path, pass.residence_doc_path, pass.enrollment_doc_path].filter(Boolean) as string[]
 
-  const getSignedUrl = async (bucket: string, path: string | null) => {
-    if (!path) return null
-    const { data } = await sb.storage.from(bucket).createSignedUrl(path, ONE_HOUR)
-    return data?.signedUrl ?? null
-  }
-
-  const [photoUrl, idDocUrl, residenceDocUrl, enrollmentDocUrl] = await Promise.all([
-    getSignedUrl('avatars', pass.profiles.photo_path),
-    getSignedUrl('documents', pass.id_doc_path),
-    getSignedUrl('documents', pass.residence_doc_path),
-    getSignedUrl('documents', pass.enrollment_doc_path)
+  const [photoRes, docsRes] = await Promise.all([
+    pass.profiles.photo_path
+      ? sb.storage.from('avatars').createSignedUrl(pass.profiles.photo_path, ONE_HOUR)
+      : Promise.resolve({ data: null }),
+    docPaths.length
+      ? sb.storage.from('documents').createSignedUrls(docPaths, ONE_HOUR)
+      : Promise.resolve({ data: [] as { path: string | null; signedUrl: string }[] })
   ])
+
+  const docUrlByPath = new Map<string, string>()
+  docsRes.data?.forEach((d) => {
+    if (d.path && d.signedUrl) docUrlByPath.set(d.path, d.signedUrl)
+  })
 
   return {
     pass: {
@@ -63,11 +65,10 @@ export default defineEventHandler(async (event) => {
       phone: pass.profiles.phone
     },
     documents: {
-      photo_url: photoUrl,
-      id_doc_url: idDocUrl,
-      residence_doc_url: residenceDocUrl,
-      enrollment_doc_url: enrollmentDocUrl
+      photo_url: photoRes.data?.signedUrl ?? null,
+      id_doc_url: docUrlByPath.get(pass.id_doc_path) ?? null,
+      residence_doc_url: docUrlByPath.get(pass.residence_doc_path) ?? null,
+      enrollment_doc_url: docUrlByPath.get(pass.enrollment_doc_path) ?? null
     }
   }
 })
-

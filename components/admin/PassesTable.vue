@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Eye } from 'lucide-vue-next'
-import type { AdminPassItem } from '~/types/admin'
+import type { AdminPassItem, AdminPagination } from '~/types/admin'
 
-const props = defineProps<{ items: AdminPassItem[] }>()
+const props = defineProps<{
+  items: AdminPassItem[]
+  pagination?: AdminPagination
+}>()
+const emit = defineEmits<{ 'update:page': [page: number] }>()
 
-const PAGE_SIZE = 10
-const page = ref(1)
-const pages = computed(() => Math.max(1, Math.ceil(props.items.length / PAGE_SIZE)))
-const visible = computed(() => props.items.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
-
-// Qualquer mudança no resultado volta para a primeira página.
-watch(
-  () => props.items,
-  () => (page.value = 1)
-)
+const page = computed(() => props.pagination?.page ?? 1)
+const pages = computed(() => props.pagination?.totalPages ?? 1)
+const total = computed(() => props.pagination?.total ?? props.items.length)
 
 const dayText = (days: string[]) =>
   DAY_OPTIONS.filter((d) => days.includes(d.value))
@@ -38,7 +35,7 @@ const dayText = (days: string[]) =>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="p in visible" :key="p.id">
+          <tr v-for="p in items" :key="p.id">
             <td class="whitespace-nowrap px-4 py-3 text-ink-soft">{{ formatDateTime(p.created_at) }}</td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
@@ -75,13 +72,13 @@ const dayText = (days: string[]) =>
       </table>
     </div>
     <div class="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ink-soft">
-      <p>Exibindo {{ visible.length }} de {{ items.length }}</p>
+      <p>Exibindo {{ items.length }} de {{ total }}</p>
       <div class="flex items-center gap-2">
-        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-line disabled:opacity-40" :disabled="page <= 1" aria-label="Página anterior" @click="page--">
+        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-line disabled:opacity-40" :disabled="page <= 1" aria-label="Página anterior" @click="emit('update:page', page - 1)">
           <ChevronLeft :size="16" />
         </button>
         <span aria-live="polite">Página {{ page }} de {{ pages }}</span>
-        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-line disabled:opacity-40" :disabled="page >= pages" aria-label="Próxima página" @click="page++">
+        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-line disabled:opacity-40" :disabled="page >= pages" aria-label="Próxima página" @click="emit('update:page', page + 1)">
           <ChevronRight :size="16" />
         </button>
       </div>

@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { normalizeCpf } from '../../../../shared/cpf'
-import { getActiveSemester } from '../../../utils/semester'
+import { getActiveSemester, getAvailableSemesters } from '../../../utils/semester'
 
 const querySchema = z.object({
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ALL']).default('ALL'),
   semester: z.string().regex(/^[0-9]{4}\.[12]$/).optional(),
-  search: z.string().trim().optional()
+  search: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(10)
 })
 
 export default defineEventHandler(async (event) => {
@@ -19,33 +21,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const activeSemester = await getActiveSemester()
+  const { status: statusFilter, search, page, pageSize } = parsed.data
   const semester = parsed.data.semester || activeSemester
-  const statusFilter = parsed.data.status
-  const search = parsed.data.search
+  const from = (page - 1) * pageSize
+  const to = from + pageSize - 1
 
-  // Lista todos os semestres com solicitações + semestre vigente (mais recentes primeiro)
-  const { data: semRows } = await sb.from('semester_passes').select('semester')
-  const semesters = [...new Set([activeSemester, ...(semRows ?? []).map((r) => r.semester)])].sort((a, b) =>
-    b.localeCompare(a)
-  )
+  const countByStatus = (st: 'PENDING' | 'APPROVED' | 'REJECTED') =>
+    sb.from('semester_passes').select('*', { count: 'exact', head: true }).eq('semester', semester).eq('status', st)
 
-  // 1. Contadores gerais para os cards do Admin (para o semestre selecionado)
-  const { data: allPasses } = await sb
-    .from('semester_passes')
-    .select('status')
-    .eq('semester', semester)
-
-  const counts = {
-    pending: allPasses?.filter((p) => p.status === 'PENDING').length ?? 0,
-    approved: allPasses?.filter((p) => p.status === 'APPROVED').length ?? 0,
-    rejected: allPasses?.filter((p) => p.status === 'REJECTED').length ?? 0,
-    total: allPasses?.length ?? 0
-  }
-
-  // 2. Consulta detalhada das solicitações com JOIN em profiles (especificando user_id)
   let dbQuery = sb
     .from('semester_passes')
-    .select(`
+    .select(
+      `
       id,
       semester,
       institution,
@@ -63,9 +50,12 @@ export default defineEventHandler(async (event) => {
         phone,
         photo_path
       )
-    `)
+    `,
+      { count: 'exact' }
+    )
     .eq('semester', semester)
     .order('created_at', { ascending: false })
+    .range(from, to)
 
   if (statusFilter !== 'ALL') {
     dbQuery = dbQuery.eq('status', statusFilter)
@@ -80,14 +70,29 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const { data: items, error } = await dbQuery
+  // Executa todas as consultas em paralelo no banco
+  const [semesters, pendingRes, approvedRes, rejectedRes, listRes] = await Promise.all([
+    getAvailableSemesters(activeSemester),
+    countByStatus('PENDING'),
+    countByStatus('APPROVED'),
+    countByStatus('REJECTED'),
+    dbQuery
+  ])
 
-  if (error) {
-    throw createError({ statusCode: 500, statusMessage: `Erro ao buscar solicitações: ${error.message}` })
+  if (listRes.error) {
+    throw createError({ statusCode: 500, statusMessage: `Erro ao buscar solicitações: ${listRes.error.message}` })
   }
 
-  // Miniaturas: URLs assinadas curtas; o caminho interno do bucket nunca sai do servidor.
-  const rows = items ?? []
+  const pending = pendingRes.count ?? 0
+  const approved = approvedRes.count ?? 0
+  const rejected = rejectedRes.count ?? 0
+  const counts = { pending, approved, rejected, total: pending + approved + rejected }
+
+  const filteredTotal = listRes.count ?? 0
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize))
+
+  // Miniaturas: gera URLs assinadas apenas para os itens da página atual (ex.: 10 fotos).
+  const rows = listRes.data ?? []
   const paths = [...new Set(rows.map((r: any) => r.profiles?.photo_path).filter(Boolean))] as string[]
   const urlByPath = new Map<string, string>()
   if (paths.length) {
@@ -106,7 +111,7 @@ export default defineEventHandler(async (event) => {
     active_semester: activeSemester,
     semesters,
     counts,
+    pagination: { page, pageSize, total: filteredTotal, totalPages },
     items: safeItems
   }
 })
-

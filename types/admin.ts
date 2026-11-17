@@ -32,11 +32,19 @@ export interface AdminCounts {
   total: number
 }
 
+export interface AdminPagination {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
 export interface AdminListResponse {
   semester: string
   active_semester?: string
   semesters?: string[]
   counts: AdminCounts
+  pagination?: AdminPagination
   items: AdminPassItem[]
 }
 

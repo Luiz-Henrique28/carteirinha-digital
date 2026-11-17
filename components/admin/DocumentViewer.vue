@@ -10,7 +10,6 @@ const tabs = computed(() => [
   { key: 'mat', label: 'Matrícula', url: props.documents.enrollment_doc_url }
 ])
 const active = ref('rg')
-const current = computed(() => tabs.value.find((t) => t.key === active.value))
 </script>
 
 <template>
@@ -29,10 +28,24 @@ const current = computed(() => tabs.value.find((t) => t.key === active.value))
         {{ t.label }}
       </button>
     </div>
-    <iframe v-if="current?.url" :key="current.key" :src="current.url" :title="`Documento: ${current.label}`" class="min-h-[460px] w-full flex-1" />
-    <div v-else class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center text-ink-soft">
-      <FileText :size="28" aria-hidden="true" />
-      <p class="text-sm">Documento indisponível.</p>
-    </div>
+
+    <!-- Mantém os 3 iframes montados para carregar em paralelo e trocar de aba sem re-download -->
+    <template v-for="t in tabs" :key="t.key">
+      <iframe
+        v-if="t.url"
+        v-show="active === t.key"
+        :src="t.url"
+        :title="`Documento: ${t.label}`"
+        class="min-h-[460px] w-full flex-1"
+      />
+      <div
+        v-else
+        v-show="active === t.key"
+        class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center text-ink-soft"
+      >
+        <FileText :size="28" aria-hidden="true" />
+        <p class="text-sm">Documento indisponível.</p>
+      </div>
+    </template>
   </section>
 </template>

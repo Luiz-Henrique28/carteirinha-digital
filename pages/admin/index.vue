@@ -6,6 +6,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin' })
 
 const status = ref<StatusFilter>('ALL')
 const semester = ref<string>('')
+const page = ref(1)
 const search = ref('')
 const debounced = ref('')
 const data = ref<AdminListResponse | null>(null)
@@ -15,7 +16,10 @@ const error = ref<ApiError | null>(null)
 let timer: ReturnType<typeof setTimeout> | null = null
 watch(search, (v) => {
   if (timer) clearTimeout(timer)
-  timer = setTimeout(() => (debounced.value = v.trim()), 350)
+  timer = setTimeout(() => {
+    page.value = 1
+    debounced.value = v.trim()
+  }, 350)
 })
 onBeforeUnmount(() => timer && clearTimeout(timer))
 
@@ -26,6 +30,8 @@ async function load() {
     const res = await api<AdminListResponse>('/api/admin/passes', {
       query: {
         status: status.value,
+        page: page.value,
+        pageSize: 10,
         ...(semester.value ? { semester: semester.value } : {}),
         ...(debounced.value ? { search: debounced.value } : {})
       }
@@ -39,7 +45,10 @@ async function load() {
   }
 }
 
-watch([status, semester, debounced], load)
+watch([status, semester], () => {
+  page.value = 1
+})
+watch([status, semester, debounced, page], load)
 onMounted(load)
 </script>
 
@@ -85,7 +94,9 @@ onMounted(load)
         :title="debounced ? 'Nenhum resultado para a busca' : 'Nenhuma solicitação neste filtro'"
         :text="debounced ? 'Confira o nome ou CPF digitado.' : 'Quando houver solicitações, elas aparecerão aqui.'"
       />
-      <div v-else :class="loading ? 'opacity-60 transition' : ''"><PassesTable :items="data.items" /></div>
+      <div v-else :class="loading ? 'opacity-60 transition' : ''">
+        <PassesTable :items="data.items" :pagination="data.pagination" @update:page="page = $event" />
+      </div>
     </template>
   </div>
 </template>
