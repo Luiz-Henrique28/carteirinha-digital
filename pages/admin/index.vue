@@ -23,6 +23,8 @@ watch(search, (v) => {
 })
 onBeforeUnmount(() => timer && clearTimeout(timer))
 
+const { markFresh } = useAutoRefreshOnReturn(() => load())
+
 async function load() {
   loading.value = true
   error.value = null
@@ -37,6 +39,7 @@ async function load() {
       }
     })
     data.value = res
+    markFresh()
     if (!semester.value) semester.value = res.semester
   } catch (e) {
     error.value = e as ApiError

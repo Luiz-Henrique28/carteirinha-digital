@@ -1,7 +1,15 @@
 <script setup lang="ts">
 const { data, loading, error, refresh } = useCurrentPass()
+const { markFresh } = useAutoRefreshOnReturn(async () => {
+  await refresh()
+})
 
-onMounted(refresh)
+async function init() {
+  await refresh()
+  markFresh()
+}
+
+onMounted(init)
 </script>
 
 <template>

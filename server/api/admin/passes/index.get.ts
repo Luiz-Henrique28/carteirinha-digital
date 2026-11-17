@@ -96,7 +96,7 @@ export default defineEventHandler(async (event) => {
   const paths = [...new Set(rows.map((r: any) => r.profiles?.photo_path).filter(Boolean))] as string[]
   const urlByPath = new Map<string, string>()
   if (paths.length) {
-    const { data: signed } = await sb.storage.from('avatars').createSignedUrls(paths, 60 * 10)
+    const { data: signed } = await sb.storage.from('avatars').createSignedUrls(paths, 60 * 60)
     signed?.forEach((s) => {
       if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl)
     })

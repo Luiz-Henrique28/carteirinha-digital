@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, RefreshCw } from 'lucide-vue-next'
+import { ArrowLeft } from 'lucide-vue-next'
 import type { AdminPassDetail } from '~/types/admin'
 import type { ApiError } from '~/composables/useApi'
 
@@ -14,11 +14,14 @@ const error = ref<ApiError | null>(null)
 const busy = ref(false)
 const actionError = ref('')
 
+const { markFresh } = useAutoRefreshOnReturn(() => load())
+
 async function load() {
   loading.value = true
   error.value = null
   try {
     detail.value = await api<AdminPassDetail>(`/api/admin/passes/${id}`)
+    markFresh()
   } catch (e) {
     error.value = e as ApiError
   } finally {
@@ -56,12 +59,7 @@ async function review(body: { status: 'APPROVED' | 'REJECTED'; admin_feedback?: 
           <h1 class="text-2xl font-extrabold">Revisar solicitação</h1>
           <p class="mt-1 text-sm text-ink-soft">Recebida em {{ formatDateTime(detail.pass.created_at) }}</p>
         </div>
-        <div class="flex items-center gap-3">
-          <AppStatusBadge :status="detail.pass.status" />
-          <button type="button" class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-semibold" @click="load">
-            <RefreshCw :size="14" aria-hidden="true" /> Atualizar links
-          </button>
-        </div>
+        <AppStatusBadge :status="detail.pass.status" />
       </div>
 
       <div class="grid gap-5 lg:grid-cols-[360px_1fr]">
