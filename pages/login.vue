@@ -5,11 +5,15 @@ import type { ApiError } from '~/composables/useApi'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 
+const route = useRoute()
 const entry = useEntryFlow()
 const auth = useAuth()
 
-// Sem CPF informado na entrada, volta para o início.
-if (!entry.cpf.value) await navigateTo('/')
+// Sem CPF informado na entrada, volta para o início preservando o redirect se houver.
+if (!entry.cpf.value) {
+  const r = safeInternalRedirect(route.query.redirect) || safeInternalRedirect(entry.redirectTo.value)
+  await navigateTo(r ? `/?redirect=${encodeURIComponent(r)}` : '/')
+}
 
 const password = ref('')
 const error = ref('')
@@ -29,8 +33,9 @@ async function submit() {
     })
     auth.setUser(res.user)
     await auth.fetchMe(true)
+    const redirect = safeInternalRedirect(entry.redirectTo.value) || safeInternalRedirect(route.query.redirect)
     entry.clear()
-    await navigateTo(res.user.role === 'ADMIN' ? '/admin' : '/aluno')
+    await navigateTo(redirect ?? (res.user.role === 'ADMIN' ? '/admin' : '/aluno'))
   } catch (e) {
     const err = e as ApiError
     error.value =

@@ -25,8 +25,9 @@ async function submit(fd: FormData) {
     if (res.session) {
       auth.setUser(res.user)
       await auth.fetchMe(true)
+      const redirect = safeInternalRedirect(entry.redirectTo.value)
       entry.clear()
-      await navigateTo('/aluno')
+      await navigateTo(redirect ?? '/aluno')
     } else {
       entry.firstName.value = ''
       await navigateTo('/login')

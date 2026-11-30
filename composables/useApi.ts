@@ -24,12 +24,14 @@ export async function api<T>(url: string, options: Parameters<typeof $fetch>[1] 
     return (await $fetch<T>(url, options)) as T
   } catch (e) {
     const apiErr = toApiError(e)
-    // Sessão expirada em rotas protegidas: volta para a entrada.
+    // Sessão expirada em rotas protegidas: volta para a entrada preservando o destino seguro.
     if (apiErr.status === 401 && !url.startsWith('/api/auth/login') && !url.startsWith('/api/auth/check-cpf')) {
       const auth = useAuth()
       auth.user.value = null
       auth.sessionExpired.value = true
-      await navigateTo('/')
+      const current = safeInternalRedirect(useRoute().fullPath)
+      const target = current && current !== '/' ? `/?redirect=${encodeURIComponent(current)}` : '/'
+      await navigateTo(target)
     }
     throw apiErr
   }

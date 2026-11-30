@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ListChecks, LogOut, Settings } from 'lucide-vue-next'
+import { CalendarCheck, ListChecks, LogOut, Settings } from 'lucide-vue-next'
 
 const auth = useAuth()
 const route = useRoute()
@@ -7,6 +7,7 @@ const name = computed(() => auth.user.value?.full_name || 'Administrador')
 
 const links = [
   { to: '/admin', label: 'Triagem', icon: ListChecks },
+  { to: '/admin/presenca', label: 'Presenças', icon: CalendarCheck },
   { to: '/admin/configuracoes', label: 'Configurações', icon: Settings }
 ]
 const isActive = (to: string) => (to === '/admin' ? route.path === '/admin' || route.path.startsWith('/admin/revisao') : route.path === to)

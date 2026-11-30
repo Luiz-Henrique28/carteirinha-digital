@@ -44,7 +44,10 @@ export async function resolveSessionUserId(event: H3Event): Promise<string | nul
 
     if (accessToken) {
       const { data, error } = await sb.auth.getUser(accessToken)
-      if (!error && data.user) userId = data.user.id
+      if (!error && data.user) {
+        userId = data.user.id
+        event.context.accessToken = accessToken
+      }
     }
 
     if (!userId && refreshToken) {
@@ -52,6 +55,7 @@ export async function resolveSessionUserId(event: H3Event): Promise<string | nul
       if (!error && data.session && data.user) {
         setSessionCookies(event, data.session)
         userId = data.user.id
+        event.context.accessToken = data.session.access_token
       }
     }
 

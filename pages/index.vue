@@ -6,11 +6,15 @@ import type { ApiError } from '~/composables/useApi'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 
+const route = useRoute()
 const entry = useEntryFlow()
 const auth = useAuth()
 const cpf = ref(entry.cpf.value)
 const error = ref('')
 const loading = ref(false)
+
+const queryRedirect = safeInternalRedirect(route.query.redirect)
+if (queryRedirect) entry.redirectTo.value = queryRedirect
 
 async function submit() {
   error.value = ''
