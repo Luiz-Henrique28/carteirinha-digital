@@ -45,7 +45,7 @@ async function handleCancelar() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-10">
+  <div class="student-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
     <div class="card w-full max-w-sm p-7">
 
       <AppLoadingState v-if="!auth.user.value || loading" :text="!auth.user.value ? 'Verificando sessão...' : 'Carregando lista...'" />
@@ -64,7 +64,7 @@ async function handleCancelar() {
         </div>
 
         <!-- Período -->
-        <div class="mb-6 rounded-xl bg-surface-alt p-4 text-sm">
+        <div class="mb-6 rounded-xl bg-page p-4 text-sm">
           <p class="font-semibold text-ink">Período de confirmação</p>
           <p class="mt-1 text-ink-soft">
             <Clock :size="14" class="mr-1 inline" />

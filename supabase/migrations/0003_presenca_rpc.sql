@@ -21,7 +21,7 @@ AS $$
 DECLARE
   v_aluno_id    UUID;
   v_lista       listas_presenca%ROWTYPE;
-  v_now         TIMESTAMPTZ;
+  v_hoje        DATE;
   v_pass_ok     BOOLEAN;
   v_presenca    presencas%ROWTYPE;
 BEGIN
@@ -31,8 +31,8 @@ BEGIN
     RETURN jsonb_build_object('confirmado', false, 'motivo', 'Não autenticado.');
   END IF;
 
-  -- 2. Hora atual do servidor em America/Recife.
-  v_now := NOW() AT TIME ZONE 'America/Recife';
+  -- 2. Data atual em America/Recife.
+  v_hoje := (NOW() AT TIME ZONE 'America/Recife')::DATE;
 
   -- 3. Localizar a lista.
   SELECT * INTO v_lista FROM listas_presenca WHERE id = p_lista_id;
@@ -41,15 +41,15 @@ BEGIN
   END IF;
 
   -- 4. Verificar se a lista corresponde ao dia atual em America/Recife.
-  IF v_lista.data_referencia <> (v_now::DATE) THEN
+  IF v_lista.data_referencia <> v_hoje THEN
     RETURN jsonb_build_object('confirmado', false, 'motivo', 'Esta lista não corresponde ao dia de hoje.');
   END IF;
 
-  -- 5. Verificar janela de tempo (relógio do servidor).
-  IF v_now < (v_lista.abre_em AT TIME ZONE 'America/Recife') THEN
+  -- 5. Verificar janela de tempo (instantes TIMESTAMPTZ comparados diretamente em UTC).
+  IF NOW() < v_lista.abre_em THEN
     RETURN jsonb_build_object('confirmado', false, 'motivo', 'A lista ainda não está aberta.');
   END IF;
-  IF v_now >= (v_lista.encerra_em AT TIME ZONE 'America/Recife') THEN
+  IF NOW() >= v_lista.encerra_em THEN
     RETURN jsonb_build_object('confirmado', false, 'motivo', 'O período de confirmação já encerrou.');
   END IF;
 
