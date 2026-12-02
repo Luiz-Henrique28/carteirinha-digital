@@ -7,6 +7,9 @@ export default defineNuxtConfig({
   // SPA: a sessão vive em cookies HttpOnly e o relógio/offline dependem do cliente.
   // O servidor Nitro continua servindo /api/*.
   ssr: false,
+  experimental: {
+    appManifest: false
+  },
   css: ['~/assets/css/main.css'],
   app: {
     head: {
