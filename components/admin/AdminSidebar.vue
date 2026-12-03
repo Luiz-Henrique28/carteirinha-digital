@@ -16,7 +16,7 @@ const isActive = (to: string) => (to === '/admin' ? route.path === '/admin' || r
 <template>
   <div>
     <!-- Desktop -->
-    <aside class="fixed inset-y-0 left-0 hidden w-[235px] flex-col border-r border-line bg-white p-4 lg:flex">
+    <aside class="fixed inset-y-0 left-0 hidden w-[235px] flex-col border-r border-line bg-surface p-4 lg:flex">
       <AppBrand compact class="px-2 py-2" />
       <nav class="mt-8 space-y-1" aria-label="Navegação do painel">
         <NuxtLink
@@ -30,27 +30,33 @@ const isActive = (to: string) => (to === '/admin' ? route.path === '/admin' || r
           <component :is="l.icon" :size="18" aria-hidden="true" /> {{ l.label }}
         </NuxtLink>
       </nav>
-      <div class="mt-auto flex items-center gap-3 border-t border-line pt-4">
-        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light text-sm font-bold text-brand" aria-hidden="true">
-          {{ initials(name) }}
-        </span>
-        <div class="min-w-0 flex-1 leading-tight">
-          <p class="truncate text-sm font-semibold">{{ name }}</p>
-          <p class="text-xs text-ink-soft">Administrador</p>
+      <div class="mt-auto space-y-3 border-t border-line pt-4">
+        <ThemeToggle show-label />
+        <div class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light text-sm font-bold text-brand" aria-hidden="true">
+            {{ initials(name) }}
+          </span>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="truncate text-sm font-semibold">{{ name }}</p>
+            <p class="text-xs text-ink-soft">Administrador</p>
+          </div>
+          <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-page" aria-label="Sair" title="Sair" @click="auth.logout()">
+            <LogOut :size="18" />
+          </button>
         </div>
-        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-page" aria-label="Sair" title="Sair" @click="auth.logout()">
-          <LogOut :size="18" />
-        </button>
       </div>
     </aside>
 
     <!-- Mobile / tablet -->
-    <header class="border-b border-line bg-white lg:hidden">
+    <header class="border-b border-line bg-surface lg:hidden">
       <div class="flex items-center justify-between px-4 py-3">
         <AppBrand compact />
-        <button type="button" class="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink-soft" aria-label="Sair" @click="auth.logout()">
-          <LogOut :size="18" />
-        </button>
+        <div class="flex items-center gap-2">
+          <ThemeToggle />
+          <button type="button" class="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink-soft" aria-label="Sair" @click="auth.logout()">
+            <LogOut :size="18" />
+          </button>
+        </div>
       </div>
       <nav class="flex gap-1 px-3 pb-2" aria-label="Navegação do painel">
         <NuxtLink
