@@ -77,7 +77,7 @@ const base = computed(() => ensureReadableBase(color.value))
           :key="p.value"
           type="button"
           class="flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold"
-          :class="color.toLowerCase() === p.value ? 'border-brand bg-brand-light' : 'border-line bg-white'"
+          :class="color.toLowerCase() === p.value ? 'border-brand bg-brand-light' : 'border-line bg-surface'"
           :aria-pressed="color.toLowerCase() === p.value"
           @click="setColor(p.value)"
         >
@@ -87,7 +87,7 @@ const base = computed(() => ensureReadableBase(color.value))
       <div class="mt-4 flex items-end gap-3">
         <div>
           <label for="color-picker" class="mb-1.5 block text-xs font-semibold text-ink-soft">Personalizada</label>
-          <input id="color-picker" type="color" :value="color" class="h-12 w-16 cursor-pointer rounded-xl border border-line bg-white p-1" @input="setColor(($event.target as HTMLInputElement).value)" />
+          <input id="color-picker" type="color" :value="color" class="h-12 w-16 cursor-pointer rounded-xl border border-line bg-surface p-1" @input="setColor(($event.target as HTMLInputElement).value)" />
         </div>
         <div class="w-40"><AppInput :model-value="hex" label="Hexadecimal" :maxlength="7" :error="colorError" @update:model-value="onHex" /></div>
       </div>

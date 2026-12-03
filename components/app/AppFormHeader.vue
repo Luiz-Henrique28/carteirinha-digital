@@ -10,6 +10,9 @@ defineProps<{ badge: string; backTo?: string }>()
       <ArrowLeft :size="16" aria-hidden="true" /> Voltar
     </NuxtLink>
     <AppBrand compact />
-    <span class="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">{{ badge }}</span>
+    <div class="flex items-center gap-2">
+      <ThemeToggle />
+      <span class="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">{{ badge }}</span>
+    </div>
   </header>
 </template>

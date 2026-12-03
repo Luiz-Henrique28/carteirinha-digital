@@ -1,6 +1,7 @@
 import type {
   PresencaStatusResponse,
   ConfirmarPresencaResponse,
+  CancelarPresencaResponse,
   AdminPresencaListResponse,
   AdminPresencaAlunosResponse,
   ListaPresenca
@@ -17,6 +18,8 @@ export function usePresenca(listaId: Ref<string> | string) {
   const error = ref<ApiError | null>(null)
   const confirmando = ref(false)
   const confirmarError = ref<string | null>(null)
+  const cancelando = ref(false)
+  const cancelarError = ref<string | null>(null)
 
   async function carregar() {
     loading.value = true
@@ -33,17 +36,18 @@ export function usePresenca(listaId: Ref<string> | string) {
   async function confirmar(): Promise<ConfirmarPresencaResponse | null> {
     confirmando.value = true
     confirmarError.value = null
+    cancelarError.value = null
     try {
       const res = await api<ConfirmarPresencaResponse>(`/api/presenca/${id.value}/confirmar`, {
         method: 'POST'
       })
-      // Atualiza estado local
       if (data.value && res.confirmado) {
         data.value.minha_presenca = {
           id: res.id!,
           lista_id: res.lista_id!,
           aluno_id: res.aluno_id!,
-          confirmado_em: res.confirmado_em!
+          confirmado_em: res.confirmado_em!,
+          cancelado_em: null
         }
       }
       return res
@@ -56,6 +60,33 @@ export function usePresenca(listaId: Ref<string> | string) {
     }
   }
 
+  async function cancelar(): Promise<CancelarPresencaResponse | null> {
+    cancelando.value = true
+    cancelarError.value = null
+    confirmarError.value = null
+    try {
+      const res = await api<CancelarPresencaResponse>(`/api/presenca/${id.value}/cancelar`, {
+        method: 'POST'
+      })
+      if (data.value && res.cancelado) {
+        data.value.minha_presenca = {
+          id: res.id!,
+          lista_id: res.lista_id!,
+          aluno_id: res.aluno_id!,
+          confirmado_em: res.confirmado_em!,
+          cancelado_em: res.cancelado_em!
+        }
+      }
+      return res
+    } catch (e) {
+      const err = e as ApiError
+      cancelarError.value = err.message
+      return null
+    } finally {
+      cancelando.value = false
+    }
+  }
+
   /** true se agora está dentro da janela de abertura */
   const dentroDoPeriodo = computed(() => {
     if (!data.value) return false
@@ -65,13 +96,17 @@ export function usePresenca(listaId: Ref<string> | string) {
     return agora >= abre && agora < encerra
   })
 
-  const jaConfirmou = computed(() => !!data.value?.minha_presenca)
+  const jaConfirmou = computed(
+    () => !!data.value?.minha_presenca && !data.value.minha_presenca.cancelado_em
+  )
+  const jaCancelou = computed(() => !!data.value?.minha_presenca?.cancelado_em)
 
   return {
     data, loading, error,
     confirmando, confirmarError,
-    dentroDoPeriodo, jaConfirmou,
-    carregar, confirmar
+    cancelando, cancelarError,
+    dentroDoPeriodo, jaConfirmou, jaCancelou,
+    carregar, confirmar, cancelar
   }
 }
 

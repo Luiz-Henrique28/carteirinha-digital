@@ -29,7 +29,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/90 backdrop-blur lg:left-[235px]">
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 backdrop-blur lg:left-[235px]">
     <div class="mx-auto flex max-w-[1100px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between lg:px-8">
       <p class="text-xs text-ink-soft">Confira todos os documentos antes de decidir.</p>
       <div class="flex flex-col gap-2 sm:flex-row">

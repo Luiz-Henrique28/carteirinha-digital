@@ -130,7 +130,7 @@ function submit() {
             :aria-pressed="days.includes(d.value)"
             :aria-label="d.long"
             class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition"
-            :class="days.includes(d.value) ? 'border-brand/40 bg-brand-light text-brand' : 'border-line bg-white text-ink'"
+            :class="days.includes(d.value) ? 'border-brand/40 bg-brand-light text-brand' : 'border-line bg-surface text-ink'"
             @click="toggleDay(d.value)"
           >
             <Check v-if="days.includes(d.value)" :size="14" aria-hidden="true" /> {{ d.short }}
@@ -194,7 +194,7 @@ function submit() {
 
     <p v-if="error" role="alert" aria-live="assertive" class="mb-4 rounded-xl bg-bad-light p-3 text-sm font-medium text-bad">{{ error }}</p>
 
-    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/90 backdrop-blur">
+    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/90 backdrop-blur">
       <div class="mx-auto flex max-w-[860px] flex-col items-stretch gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="flex items-center gap-1.5 text-xs text-ink-soft"><ShieldCheck :size="14" aria-hidden="true" /> {{ footerText }}</p>
         <AppButton type="submit" :loading="loading">{{ submitLabel }}</AppButton>

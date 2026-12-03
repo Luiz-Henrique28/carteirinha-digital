@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: minha_presenca } = await sb
     .from('presencas')
-    .select('id, lista_id, aluno_id, confirmado_em')
+    .select('id, lista_id, aluno_id, confirmado_em, cancelado_em')
     .eq('lista_id', id)
     .eq('aluno_id', user.id)
     .maybeSingle()

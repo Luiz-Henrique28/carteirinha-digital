@@ -6,9 +6,13 @@
   html {
     @apply bg-page font-sans text-ink antialiased;
   }
-  h1, h2, h3 {
+
+  h1,
+  h2,
+  h3 {
     @apply font-display;
   }
+
   :focus-visible {
     @apply outline-none ring-2 ring-brand ring-offset-2;
   }
@@ -18,18 +22,26 @@
   .card {
     @apply rounded-[20px] border border-line bg-white shadow-card;
   }
+
   .eyebrow {
     @apply text-[11px] font-bold uppercase tracking-[0.14em] text-brand;
   }
+
   .student-bg {
     background: radial-gradient(ellipse 80% 40% at 50% 0%, #e3eaf6 0%, #f5f7fa 100%);
   }
 }
 
 @keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(400%); }
+  0% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(400%);
+  }
 }
+
 .scan-line {
   animation: scan 3s linear infinite;
 }

@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { CheckCircle, Clock, AlertCircle, CalendarCheck } from 'lucide-vue-next'
+import { CheckCircle, Clock, AlertCircle, CalendarCheck, XCircle } from 'lucide-vue-next'
 
 definePageMeta({ middleware: 'presenca-auth' })
 
 const route = useRoute()
 const auth = useAuth()
 const listaId = computed(() => route.params.id as string)
-const { data, loading, error, confirmando, confirmarError, dentroDoPeriodo, jaConfirmou, carregar, confirmar } =
-  usePresenca(listaId)
+const {
+  data, loading, error,
+  confirmando, confirmarError,
+  cancelando, cancelarError,
+  dentroDoPeriodo, jaConfirmou, jaCancelou,
+  carregar, confirmar, cancelar
+} = usePresenca(listaId)
 
 onMounted(async () => {
   const user = auth.user.value ?? (await auth.fetchMe(true))
@@ -32,6 +37,10 @@ const fmtTime = (iso: string) =>
 
 async function handleConfirmar() {
   await confirmar()
+}
+
+async function handleCancelar() {
+  await cancelar()
 }
 </script>
 
@@ -64,12 +73,27 @@ async function handleConfirmar() {
         </div>
 
         <!-- Já confirmou -->
-        <div v-if="jaConfirmou" class="rounded-xl bg-ok-light p-5 text-center">
-          <CheckCircle :size="36" class="mx-auto mb-2 text-ok" />
-          <p class="text-base font-extrabold text-ok">Presença confirmada!</p>
-          <p class="mt-1 text-sm text-ok/80">
-            Registrada às {{ fmtTime(data.minha_presenca!.confirmado_em) }}
+        <div v-if="jaConfirmou" class="space-y-4">
+          <div class="rounded-xl bg-ok-light p-5 text-center">
+            <CheckCircle :size="36" class="mx-auto mb-2 text-ok" />
+            <p class="text-base font-extrabold text-ok">Presença confirmada!</p>
+            <p class="mt-1 text-sm text-ok/80">
+              Registrada às {{ fmtTime(data.minha_presenca!.confirmado_em) }}
+            </p>
+          </div>
+          <p v-if="cancelarError" class="rounded-xl bg-bad-light px-4 py-3 text-sm text-bad">
+            {{ cancelarError }}
           </p>
+          <AppButton
+            v-if="dentroDoPeriodo"
+            variant="danger"
+            block
+            :loading="cancelando"
+            @click="handleCancelar"
+          >
+            <XCircle :size="18" aria-hidden="true" />
+            Cancelar presença
+          </AppButton>
         </div>
 
         <!-- Fora do período -->
@@ -83,6 +107,9 @@ async function handleConfirmar() {
 
         <!-- Pode confirmar -->
         <template v-else>
+          <div v-if="jaCancelou" class="mb-4 rounded-xl bg-bad-light px-4 py-3 text-center text-sm text-bad">
+            Presença cancelada às {{ fmtTime(data.minha_presenca!.cancelado_em!) }}.
+          </div>
           <p v-if="confirmarError" class="mb-4 rounded-xl bg-bad-light px-4 py-3 text-sm text-bad">
             {{ confirmarError }}
           </p>
