@@ -142,10 +142,12 @@ const detalhes = ref<AdminPresencaAlunosResponse | null>(null)
 const detalhesLoading = ref(false)
 const listaAtiva = ref<ListaPresencaComContagem | null>(null)
 const aguardandoAbertos = ref<Record<string, boolean>>({})
+const abaAtiva = ref<'confirmados' | 'cancelados'>('confirmados')
 
 async function verAlunos(lista: ListaPresencaComContagem) {
   listaAtiva.value = lista
   aguardandoAbertos.value = {}
+  abaAtiva.value = 'confirmados'
   detalhesLoading.value = true
   detalhes.value = await carregarAlunos(lista.id)
   detalhesLoading.value = false
@@ -331,11 +333,38 @@ const fmtTime = (iso: string) =>
           </h2>
           <p v-if="detalhes" class="text-sm text-ink-soft">
             {{ detalhes.total_confirmados }} de {{ detalhes.total_previstos }} alunos previstos confirmados
+            <template v-if="detalhes.total_cancelados > 0">
+              · {{ detalhes.total_cancelados }} cancelado{{ detalhes.total_cancelados !== 1 ? 's' : '' }}
+            </template>
             · Semestre {{ detalhes.semestre_vigente }}
           </p>
         </div>
         <button class="text-sm text-ink-soft hover:text-ink" @click="listaAtiva = null; detalhes = null">
           Fechar
+        </button>
+      </div>
+
+      <!-- Abas: Confirmados / Cancelados -->
+      <div v-if="detalhes" class="flex flex-wrap gap-2 border-b border-line pb-3" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="abaAtiva === 'confirmados'"
+          class="min-h-9 rounded-xl px-4 text-sm font-semibold transition"
+          :class="abaAtiva === 'confirmados' ? 'bg-brand text-white' : 'border border-line bg-surface text-ink-soft hover:bg-page'"
+          @click="abaAtiva = 'confirmados'"
+        >
+          Confirmados ({{ detalhes.total_confirmados }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="abaAtiva === 'cancelados'"
+          class="min-h-9 rounded-xl px-4 text-sm font-semibold transition"
+          :class="abaAtiva === 'cancelados' ? 'bg-brand text-white' : 'border border-line bg-surface text-ink-soft hover:bg-page'"
+          @click="abaAtiva = 'cancelados'"
+        >
+          Cancelados ({{ detalhes.total_cancelados }})
         </button>
       </div>
 
@@ -345,83 +374,138 @@ const fmtTime = (iso: string) =>
         title="Nenhum aluno previsto"
         text="Não há alunos com carteirinha aprovada neste semestre para este dia da semana."
       />
-      <div v-else class="space-y-6">
-        <div
-          v-for="grupo in detalhes.faculdades"
-          :key="grupo.institution"
-          class="rounded-xl border border-line p-4"
-        >
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-            <h3 class="font-bold text-base">{{ grupo.institution }}</h3>
-            <span class="text-sm font-semibold text-ink-soft">
-              {{ grupo.total_confirmados }} de {{ grupo.total_previstos }} confirmados
-            </span>
-          </div>
-
-          <!-- Apenas confirmados -->
-          <p v-if="!grupo.alunos.some((a) => a.confirmada)" class="py-2 text-sm text-ink-soft">
-            Nenhum aluno confirmou presença ainda.
-          </p>
-          <div v-else class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead>
-                <tr class="border-b text-left text-ink-soft">
-                  <th class="pb-2 pr-4 font-semibold">Aluno</th>
-                  <th class="pb-2 pr-4 font-semibold">Status</th>
-                  <th class="pb-2 font-semibold">Horário</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="aluno in grupo.alunos.filter((a) => a.confirmada)"
-                  :key="aluno.aluno_id"
-                  class="border-b last:border-0"
-                >
-                  <td class="py-2 pr-4 font-medium">{{ aluno.full_name }}</td>
-                  <td class="py-2 pr-4">
-                    <span class="inline-flex rounded-full bg-ok-light px-2.5 py-0.5 text-xs font-semibold text-ok">
-                      Confirmada
-                    </span>
-                  </td>
-                  <td class="py-2 text-ink-soft">
-                    {{ fmtTime(aluno.confirmado_em!) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Lista oculta de aguardando -->
+      <template v-else>
+        <!-- Aba Confirmados -->
+        <div v-if="abaAtiva === 'confirmados'" class="space-y-6">
           <div
-            v-if="grupo.alunos.some((a) => !a.confirmada)"
-            class="mt-3 border-t border-line pt-3"
+            v-for="grupo in detalhes.faculdades"
+            :key="grupo.institution"
+            class="rounded-xl border border-line p-4"
           >
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft hover:text-ink"
-              @click="toggleAguardando(grupo.institution)"
-            >
-              <ChevronDown v-if="aguardandoAbertos[grupo.institution]" :size="14" />
-              <ChevronRight v-else :size="14" />
-              {{ aguardandoAbertos[grupo.institution] ? 'Ocultar aguardando' : 'Ver aguardando' }}
-              ({{ grupo.alunos.filter((a) => !a.confirmada).length }})
-            </button>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+              <h3 class="font-bold text-base">{{ grupo.institution }}</h3>
+              <span class="text-sm font-semibold text-ink-soft">
+                {{ grupo.total_confirmados }} de {{ grupo.total_previstos }} confirmados
+              </span>
+            </div>
 
-            <ul v-if="aguardandoAbertos[grupo.institution]" class="mt-2 space-y-1 text-sm text-ink-soft">
-              <li
-                v-for="aluno in grupo.alunos.filter((a) => !a.confirmada)"
-                :key="aluno.aluno_id"
-                class="flex items-center justify-between rounded-lg bg-surface-alt px-3 py-1.5"
+            <!-- Apenas confirmados -->
+            <p v-if="!grupo.alunos.some((a) => a.confirmada)" class="py-2 text-sm text-ink-soft">
+              Nenhum aluno confirmou presença ainda.
+            </p>
+            <div v-else class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b text-left text-ink-soft">
+                    <th class="pb-2 pr-4 font-semibold">Aluno</th>
+                    <th class="pb-2 pr-4 font-semibold">Status</th>
+                    <th class="pb-2 font-semibold">Horário</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="aluno in grupo.alunos.filter((a) => a.confirmada)"
+                    :key="aluno.aluno_id"
+                    class="border-b last:border-0"
+                  >
+                    <td class="py-2 pr-4 font-medium">{{ aluno.full_name }}</td>
+                    <td class="py-2 pr-4">
+                      <span class="inline-flex rounded-full bg-ok-light px-2.5 py-0.5 text-xs font-semibold text-ok">
+                        Confirmada
+                      </span>
+                    </td>
+                    <td class="py-2 text-ink-soft">
+                      {{ fmtTime(aluno.confirmado_em!) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Lista oculta de aguardando -->
+            <div
+              v-if="grupo.alunos.some((a) => !a.confirmada && !a.cancelada)"
+              class="mt-3 border-t border-line pt-3"
+            >
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft hover:text-ink"
+                @click="toggleAguardando(grupo.institution)"
               >
-                <span class="font-medium text-ink">{{ aluno.full_name }}</span>
-                <span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-soft">
-                  Aguardando
-                </span>
-              </li>
-            </ul>
+                <ChevronDown v-if="aguardandoAbertos[grupo.institution]" :size="14" />
+                <ChevronRight v-else :size="14" />
+                {{ aguardandoAbertos[grupo.institution] ? 'Ocultar aguardando' : 'Ver aguardando' }}
+                ({{ grupo.alunos.filter((a) => !a.confirmada && !a.cancelada).length }})
+              </button>
+
+              <ul v-if="aguardandoAbertos[grupo.institution]" class="mt-2 space-y-1 text-sm text-ink-soft">
+                <li
+                  v-for="aluno in grupo.alunos.filter((a) => !a.confirmada && !a.cancelada)"
+                  :key="aluno.aluno_id"
+                  class="flex items-center justify-between rounded-lg bg-surface-alt px-3 py-1.5"
+                >
+                  <span class="font-medium text-ink">{{ aluno.full_name }}</span>
+                  <span class="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink-soft">
+                    Aguardando
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
-      </div>
+
+        <!-- Aba Cancelados -->
+        <div v-else class="space-y-6">
+          <AppEmptyState
+            v-if="detalhes.total_cancelados === 0"
+            title="Nenhum cancelamento"
+            text="Nenhum aluno cancelou a presença nesta lista."
+          />
+          <template v-else>
+            <div
+              v-for="grupo in detalhes.faculdades.filter((g) => g.total_cancelados > 0)"
+              :key="grupo.institution"
+              class="rounded-xl border border-line p-4"
+            >
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                <h3 class="font-bold text-base">{{ grupo.institution }}</h3>
+                <span class="text-sm font-semibold text-bad">
+                  {{ grupo.total_cancelados }} cancelado{{ grupo.total_cancelados !== 1 ? 's' : '' }}
+                </span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b text-left text-ink-soft">
+                      <th class="pb-2 pr-4 font-semibold">Aluno</th>
+                      <th class="pb-2 pr-4 font-semibold">Status</th>
+                      <th class="pb-2 font-semibold">Cancelado em</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="aluno in grupo.alunos.filter((a) => a.cancelada)"
+                      :key="aluno.aluno_id"
+                      class="border-b last:border-0"
+                    >
+                      <td class="py-2 pr-4 font-medium">{{ aluno.full_name }}</td>
+                      <td class="py-2 pr-4">
+                        <span class="inline-flex rounded-full bg-bad-light px-2.5 py-0.5 text-xs font-semibold text-bad">
+                          Cancelada
+                        </span>
+                      </td>
+                      <td class="py-2 text-ink-soft">
+                        {{ fmtTime(aluno.cancelado_em!) }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
     </div>
   </div>
 </template>

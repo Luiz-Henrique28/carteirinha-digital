@@ -11,6 +11,7 @@ export interface ListaPresenca {
 
 export interface ListaPresencaComContagem extends ListaPresenca {
   total_confirmados: number
+  total_cancelados?: number
 }
 
 export interface Presenca {
@@ -18,6 +19,7 @@ export interface Presenca {
   lista_id: string
   aluno_id: string
   confirmado_em: string
+  cancelado_em?: string | null
 }
 
 /** Resposta de GET /api/presenca/[id] (aluno) */
@@ -39,6 +41,17 @@ export interface ConfirmarPresencaResponse {
   confirmado_em?: string
 }
 
+/** Resposta de POST /api/presenca/[id]/cancelar */
+export interface CancelarPresencaResponse {
+  cancelado: boolean
+  motivo?: string
+  id?: string
+  lista_id?: string
+  aluno_id?: string
+  confirmado_em?: string
+  cancelado_em?: string
+}
+
 /** Resposta de GET /api/admin/presenca */
 export interface AdminPresencaListResponse {
   items: ListaPresencaComContagem[]
@@ -50,12 +63,15 @@ export interface AdminPresencaAlunoItem {
   cpf: string
   confirmada: boolean
   confirmado_em: string | null
+  cancelada: boolean
+  cancelado_em: string | null
 }
 
 export interface AdminPresencaFaculdadeGrupo {
   institution: string
   total_previstos: number
   total_confirmados: number
+  total_cancelados: number
   alunos: AdminPresencaAlunoItem[]
 }
 
@@ -66,5 +82,6 @@ export interface AdminPresencaAlunosResponse {
   dia_semana: Day
   total_previstos: number
   total_confirmados: number
+  total_cancelados: number
   faculdades: AdminPresencaFaculdadeGrupo[]
 }

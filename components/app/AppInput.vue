@@ -40,7 +40,7 @@ function onInput(e: Event) {
         :autocomplete="autocomplete"
         :aria-invalid="!!error"
         :aria-describedby="error ? `${id}-err` : hint ? `${id}-hint` : undefined"
-        class="h-12 w-full rounded-xl border bg-white px-4 text-[15px] text-ink placeholder:text-[#a3acba] disabled:bg-page disabled:text-ink-soft"
+        class="h-12 w-full rounded-xl border bg-surface px-4 text-[15px] text-ink placeholder:text-ink-soft/60 disabled:bg-page disabled:text-ink-soft"
         :class="error ? 'border-bad' : 'border-line'"
         @input="onInput"
       />

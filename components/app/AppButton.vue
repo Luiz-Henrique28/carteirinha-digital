@@ -15,7 +15,7 @@ const props = withDefaults(
 
 const styles: Record<string, string> = {
   primary: 'bg-brand text-white hover:bg-brand-dark',
-  secondary: 'border border-line bg-white text-ink hover:bg-page',
+  secondary: 'border border-line bg-surface text-ink hover:bg-page',
   danger: 'bg-bad text-white hover:bg-[#a82d2d]',
   success: 'bg-ok text-white hover:bg-[#126a4d]',
   ghost: 'text-brand hover:bg-brand-light'

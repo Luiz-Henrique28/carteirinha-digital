@@ -54,7 +54,7 @@ function onChange(e: Event) {
     <input :id="id" ref="input" type="file" class="sr-only" :accept="accept" :aria-labelledby="`${id}-label`" @change="onChange" />
     <div
       class="flex items-center gap-3 rounded-xl border-2 border-dashed p-3"
-      :class="shownError ? 'border-bad bg-bad-light' : modelValue || existing ? 'border-ok/40 bg-ok-light/40' : 'border-line bg-white'"
+      :class="shownError ? 'border-bad bg-bad-light' : modelValue || existing ? 'border-ok/40 bg-ok-light/40' : 'border-line bg-surface'"
     >
       <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-page text-ink-soft">
         <img v-if="previewUrl" :src="previewUrl" alt="Prévia da foto selecionada" class="h-full w-full object-cover" />
@@ -81,7 +81,7 @@ function onChange(e: Event) {
       </div>
       <button
         type="button"
-        class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-page"
+        class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-page"
         @click="pick"
       >
         <Upload :size="14" /> {{ modelValue || existing ? 'Trocar' : 'Escolher' }}

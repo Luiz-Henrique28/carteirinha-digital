@@ -10,7 +10,7 @@ function diaDaSemana(dataReferencia: string): Day {
 /**
  * GET /api/admin/presenca/[id]/alunos
  * Retorna alunos previstos (aprovados no semestre vigente com o dia cadastrado)
- * cruzados com as confirmações da lista e agrupados por faculdade.
+ * cruzados com as confirmações e cancelamentos da lista, agrupados por faculdade.
  */
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
@@ -40,16 +40,19 @@ export default defineEventHandler(async (event) => {
       .contains('days_of_week', [diaSemana]),
     sb
       .from('presencas')
-      .select('aluno_id, confirmado_em')
+      .select('aluno_id, confirmado_em, cancelado_em')
       .eq('lista_id', id)
   ])
 
   if (ee) throw createError({ statusCode: 500, statusMessage: 'Erro ao buscar alunos elegíveis' })
   if (pe) throw createError({ statusCode: 500, statusMessage: 'Erro ao buscar presenças' })
 
-  const confirmadosMap = new Map<string, string>()
+  const presencasMap = new Map<string, { confirmado_em: string; cancelado_em: string | null }>()
   for (const p of presencas ?? []) {
-    confirmadosMap.set(p.aluno_id, p.confirmado_em)
+    presencasMap.set(p.aluno_id, {
+      confirmado_em: p.confirmado_em,
+      cancelado_em: p.cancelado_em ?? null
+    })
   }
 
   const grupos = new Map<
@@ -58,17 +61,21 @@ export default defineEventHandler(async (event) => {
       institution: string
       total_previstos: number
       total_confirmados: number
+      total_cancelados: number
       alunos: Array<{
         aluno_id: string
         full_name: string
         cpf: string
         confirmada: boolean
         confirmado_em: string | null
+        cancelada: boolean
+        cancelado_em: string | null
       }>
     }
   >()
 
   let totalConfirmados = 0
+  let totalCancelados = 0
   let totalPrevistos = 0
 
   for (const row of elegiveis ?? []) {
@@ -76,14 +83,16 @@ export default defineEventHandler(async (event) => {
     if (!profile) continue
 
     const institution = (row.institution || '').trim() || 'Sem instituição'
-    const confirmadoEm = confirmadosMap.get(row.user_id) ?? null
-    const confirmada = confirmadoEm !== null
+    const reg = presencasMap.get(row.user_id) ?? null
+    const cancelada = !!reg?.cancelado_em
+    const confirmada = !!reg && !reg.cancelado_em
 
     if (!grupos.has(institution)) {
       grupos.set(institution, {
         institution,
         total_previstos: 0,
         total_confirmados: 0,
+        total_cancelados: 0,
         alunos: []
       })
     }
@@ -94,6 +103,9 @@ export default defineEventHandler(async (event) => {
     if (confirmada) {
       grupo.total_confirmados += 1
       totalConfirmados += 1
+    } else if (cancelada) {
+      grupo.total_cancelados += 1
+      totalCancelados += 1
     }
 
     grupo.alunos.push({
@@ -101,7 +113,9 @@ export default defineEventHandler(async (event) => {
       full_name: profile.full_name,
       cpf: profile.cpf,
       confirmada,
-      confirmado_em: confirmadoEm
+      confirmado_em: reg?.confirmado_em ?? null,
+      cancelada,
+      cancelado_em: reg?.cancelado_em ?? null
     })
   }
 
@@ -118,6 +132,7 @@ export default defineEventHandler(async (event) => {
     dia_semana: diaSemana,
     total_previstos: totalPrevistos,
     total_confirmados: totalConfirmados,
+    total_cancelados: totalCancelados,
     faculdades
   }
 })

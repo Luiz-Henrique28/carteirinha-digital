@@ -36,7 +36,7 @@ const semId = useId()
           :value="search"
           type="search"
           placeholder="Buscar por nome ou CPF"
-          class="h-11 w-full rounded-xl border border-line bg-white pl-9 pr-3 text-sm"
+          class="h-11 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-sm text-ink"
           @input="emit('update:search', ($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -46,7 +46,7 @@ const semId = useId()
         <select
           :id="semId"
           :value="semester"
-          class="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink"
+          class="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink"
           @change="emit('update:semester', ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="s in semesters" :key="s" :value="s">
@@ -64,7 +64,7 @@ const semId = useId()
         role="tab"
         :aria-selected="status === t.value"
         class="min-h-10 rounded-xl px-4 text-sm font-semibold"
-        :class="status === t.value ? 'bg-brand text-white' : 'border border-line bg-white text-ink-soft hover:bg-page'"
+        :class="status === t.value ? 'bg-brand text-white' : 'border border-line bg-surface text-ink-soft hover:bg-page'"
         @click="emit('update:status', t.value)"
       >
         {{ t.label }}

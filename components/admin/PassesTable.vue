@@ -75,7 +75,7 @@ const dayText = (days: string[]) =>
               <NuxtLink
                 v-else
                 :to="`/admin/revisao/${p.id}`"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-ink-soft transition hover:bg-page hover:text-ink"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft transition hover:bg-page hover:text-ink"
                 aria-label="Ver detalhes"
                 title="Ver detalhes"
               >
@@ -116,7 +116,7 @@ const dayText = (days: string[]) =>
             v-else
             type="button"
             class="hidden h-9 min-w-9 items-center justify-center rounded-lg border px-2 font-semibold sm:inline-flex"
-            :class="n === page ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink hover:bg-page'"
+            :class="n === page ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink hover:bg-page'"
             :aria-current="n === page ? 'page' : undefined"
             @click="emit('update:page', n)"
           >
