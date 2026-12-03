@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, User } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, CheckCircle, User } from 'lucide-vue-next'
 import type { LoginResponse } from '~/types/auth'
 import type { ApiError } from '~/composables/useApi'
 
@@ -67,8 +67,24 @@ function changeCpf() {
     <h1 class="mt-2 text-2xl font-extrabold">Olá, {{ entry.firstName.value || 'aluno' }}!</h1>
     <p class="mt-2 text-sm text-ink-soft">Digite sua senha para acessar a sua carteirinha.</p>
 
+    <div
+      v-if="route.query.reset === '1'"
+      role="status"
+      class="mt-4 flex items-center gap-2 rounded-xl bg-ok-light p-3 text-sm font-medium text-ok"
+    >
+      <CheckCircle :size="18" class="shrink-0" aria-hidden="true" />
+      Senha redefinida com sucesso! Digite sua nova senha para entrar.
+    </div>
+
     <form class="mt-6 space-y-5" novalidate @submit.prevent="submit">
-      <AppPasswordInput v-model="password" label="Senha" autocomplete="current-password" :error="error" />
+      <div class="space-y-2">
+        <AppPasswordInput v-model="password" label="Senha" autocomplete="current-password" :error="error" />
+        <div class="flex justify-end">
+          <NuxtLink to="/esqueci-senha" class="text-xs font-semibold text-brand hover:underline">
+            Esqueci minha senha
+          </NuxtLink>
+        </div>
+      </div>
       <AppButton type="submit" block :loading="loading">
         Entrar <ArrowRight :size="18" aria-hidden="true" />
       </AppButton>

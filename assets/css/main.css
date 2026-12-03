@@ -2,46 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-page: 245 247 250;
+  --c-surface: 255 255 255;
+  --c-surface-alt: 241 245 249;
+  --c-ink: 23 32 51;
+  --c-ink-soft: 104 115 134;
+  --c-line: 217 223 232;
+  --c-brand: 30 79 208;
+  --c-brand-dark: 23 66 181;
+  --c-brand-light: 232 238 252;
+  --c-ok: 22 129 94;
+  --c-ok-light: 223 247 236;
+  --c-bad: 201 56 56;
+  --c-bad-light: 255 240 240;
+  --c-warn: 183 121 31;
+  --c-warn-dot: 230 175 49;
+  --c-warn-light: 255 244 213;
+  --c-shadow: rgba(23, 32, 51, 0.07);
+}
+
+html.dark {
+  color-scheme: dark;
+  --c-page: 11 17 32;
+  --c-surface: 17 24 39;
+  --c-surface-alt: 30 41 59;
+  --c-ink: 241 245 249;
+  --c-ink-soft: 148 163 184;
+  --c-line: 51 65 85;
+  --c-brand: 59 130 246;
+  --c-brand-dark: 37 99 235;
+  --c-brand-light: 30 58 138;
+  --c-ok: 52 211 153;
+  --c-ok-light: 6 78 59;
+  --c-bad: 248 113 113;
+  --c-bad-light: 127 29 29;
+  --c-warn: 251 191 36;
+  --c-warn-dot: 245 158 11;
+  --c-warn-light: 120 53 15;
+  --c-shadow: rgba(0, 0, 0, 0.45);
+}
+
 @layer base {
   html {
     @apply bg-page font-sans text-ink antialiased;
   }
-
-  h1,
-  h2,
-  h3 {
+  h1, h2, h3 {
     @apply font-display;
   }
-
   :focus-visible {
-    @apply outline-none ring-2 ring-brand ring-offset-2;
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-page;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-[20px] border border-line bg-white shadow-card;
+    @apply rounded-[20px] border border-line bg-surface shadow-card;
   }
-
   .eyebrow {
     @apply text-[11px] font-bold uppercase tracking-[0.14em] text-brand;
   }
-
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .input {
+    @apply h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-soft focus:border-brand focus:outline-none;
+  }
   .student-bg {
     background: radial-gradient(ellipse 80% 40% at 50% 0%, #e3eaf6 0%, #f5f7fa 100%);
+  }
+  html.dark .student-bg {
+    background: radial-gradient(ellipse 80% 40% at 50% 0%, #172554 0%, #0b1120 100%);
   }
 }
 
 @keyframes scan {
-  0% {
-    transform: translateY(-100%);
-  }
-
-  100% {
-    transform: translateY(400%);
-  }
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
 }
-
 .scan-line {
   animation: scan 3s linear infinite;
 }
