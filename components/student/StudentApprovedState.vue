@@ -2,9 +2,13 @@
 import { Check, WifiOff } from 'lucide-vue-next'
 import type { CurrentPassResponse } from '~/types/pass'
 
-defineProps<{ data: CurrentPassResponse }>()
+const props = defineProps<{ data: CurrentPassResponse }>()
 
-const { offlineReady, isOfflineFallback, syncedAt } = useOfflineCard()
+const { offlineReady, isOfflineFallback, syncedAt, checkAvailability } = useOfflineCard()
+
+onMounted(() => {
+  void checkAvailability(props.data.pass?.semester)
+})
 </script>
 
 <template>

@@ -96,8 +96,18 @@ export function useOfflineCard() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(safePayload))
       syncedAt.value = safePayload.syncedAt
       isOfflineFallback.value = false
+      const assetsOk = !hadPhotoUrl || photoStored
       const swOk = await isSwActive()
-      offlineReady.value = swOk && (!hadPhotoUrl || photoStored)
+      offlineReady.value = swOk && assetsOk
+
+      // Na primeira visita o Service Worker pode ainda estar instalando: atualiza assim que ativar.
+      if (!swOk && assetsOk && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            if (reg?.active) offlineReady.value = true
+          })
+          .catch(() => {})
+      }
     } catch {
       offlineReady.value = false
     }

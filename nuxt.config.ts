@@ -17,7 +17,11 @@ export default defineNuxtConfig({
       title: 'Carteirinha Digital - Ferreiros - PE',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#1e4fd0' }
+        { name: 'theme-color', content: '#1e4fd0' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-title', content: 'Carteirinha' }
       ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -33,6 +37,7 @@ export default defineNuxtConfig({
   },
   pwa: {
     registerType: 'autoUpdate',
+    registerWebManifestInRouteRules: true,
     manifest: {
       name: 'Carteirinha Digital — Ferreiros - PE',
       short_name: 'Carteirinha',
