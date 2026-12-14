@@ -2,11 +2,30 @@
 
 ## Fases
 1. **Fundação** (feito): Nuxt 3 + Tailwind + Supabase, migration SQL (`supabase/migrations/0001_init.sql`), utils de CPF/cliente servidor.
-2. **Auth**: `check-cpf`, `login`, `register`, `logout`, cookies HttpOnly 180d, middleware.
-3. **Aluno**: `GET/POST/PATCH /api/passes`, uploads, telas `/entrar` e `/`.
-4. **Carteirinha**: RN05/RN06, relógio, PWA/offline (RN07).
-5. **Admin**: triagem, signed URLs, revisão, tabela de aprovados + impressão.
-6. **Deploy**: Vercel, variáveis, testes.
+2. **Auth** (feito): `check-cpf`, `login`, `register`, `logout`, `me`, cookies HttpOnly 180d, middlewares.
+3. **Aluno** (feito): `GET /api/passes/current`, `POST /api/passes` (renovação e reenvio completo), uploads validados por magic bytes, telas `/`, `/login`, `/cadastro`, `/aluno`, `/aluno/corrigir`, `/aluno/renovar`.
+4. **Carteirinha** (feito): RN05/RN06 (horário de Brasília, status de embarque diário, relógio ao vivo), PWA/offline real (RN07).
+5. **Admin & Presença** (feito): triagem com paginação no servidor, signed URLs com renovação automática, revisão, configurações de semestre/cor, lista de presença diária (`/admin/presenca` e `/presenca/[id]`).
+6. **Deploy e Comercialização** (em andamento): deploy de demonstração, transição para produção e backlog pós-core.
+
+## Plano de Infraestrutura e Deploy (Apresentação → Produção)
+- **Fase 1 — Demonstração para a Prefeitura (custo zero)**:
+  - Subir o projeto na **Vercel (plano Hobby)** conectado ao repositório GitHub para testar no celular e apresentar ao vivo na reunião.
+  - Usar o projeto atual no **Supabase (plano Free)** durante a demonstração.
+- **Fase 2 — Pós-fechamento de contrato (Produção oficial)**:
+  - **Hospedagem**: na Vercel é possível fazer upgrade direto do projeto já deployado para o plano Pro, **ou** migrar o mesmo repositório para uma **VPS (R$ 30–50/mês)** rodando o build Node do Nuxt (`node .output/server/index.mjs` + Nginx/SSL), evitando o limite de 4,5 MB de payload e *cold starts*, além de permitir hospedar outros municípios na mesma máquina.
+  - **Supabase (plano Free — 1 GB Storage / 500 MB Banco / 50 mil MAU)**:
+    - Manter atividade nas férias escolares (acesso semanal do admin ou ping automático) para evitar pausa após 7 dias de inatividade.
+    - Fazer backup manual do banco no início e no fim de cada semestre.
+    - Limpar os usuários de teste antes de entregar à prefeitura, mantendo apenas a conta Admin limpa.
+    - Manter apenas os PDFs do semestre ativo no Storage (ver item de limpeza no backlog abaixo) para ficar sempre bem abaixo de 1 GB.
+
+## Backlog Pós-Core (Estudar com calma antes de implementar)
+1. **Redefinição de senha pelo Admin ("Esqueci minha senha")**: permitir que o administrador gere/defina uma nova senha para o aluno no painel (sem precisar acessar o Supabase manualmente).
+2. **Exportação e impressão de relatórios (CSV / Impressão)**: exportar lista de aprovados do semestre e lista de presença diária para prestação de contas e controle da prefeitura.
+3. **Termo de consentimento LGPD no cadastro**: checkbox de ciência e consentimento no `/cadastro` para armazenamento dos documentos estudantis.
+4. **Limpeza de PDFs de semestres encerrados**: ação em `/admin/configuracoes` para apagar do bucket `documents` apenas os PDFs de semestres já finalizados (mantendo o histórico no banco e a foto 3x4).
+5. **Identidade institucional**: inclusão do brasão oficial da Prefeitura de Ferreiros - PE na carteirinha e no cabeçalho.
 
 ## Problemas encontrados no PRD
 1. **Cookie JWT de 180 dias**: o JWT do Supabase expira em 1h por padrão (máx. configurável 1 semana no plano free). Solução: guardar access + refresh token em cookies HttpOnly e renovar no servidor.
