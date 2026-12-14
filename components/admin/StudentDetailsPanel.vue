@@ -30,7 +30,7 @@ const files = ['Foto 3x4', 'RG / documento', 'Comprovante de residência', 'Decl
       </div>
       <div v-if="detail.pass.admin_feedback">
         <dt class="text-xs font-semibold text-ink-soft">Último feedback</dt>
-        <dd class="rounded-lg bg-bad-light p-2 text-[#7a1f1f]">{{ detail.pass.admin_feedback }}</dd>
+        <dd class="rounded-lg bg-bad-light p-2 text-[#7a1f1f] dark:text-red-100">{{ detail.pass.admin_feedback }}</dd>
       </div>
     </dl>
     <div>

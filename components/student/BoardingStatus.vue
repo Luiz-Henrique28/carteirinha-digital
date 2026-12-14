@@ -11,7 +11,7 @@ defineProps<{
 <template>
   <div
     class="flex items-center gap-3 rounded-2xl p-3.5"
-    :class="allowed === false ? 'bg-bad-light text-[#7a1f1f]' : 'bg-ok-light text-[#0d5a41]'"
+    :class="allowed === false ? 'bg-bad-light text-[#7a1f1f] dark:text-red-100' : 'bg-ok-light text-[#0d5a41] dark:text-emerald-100'"
     role="status"
     aria-live="polite"
   >

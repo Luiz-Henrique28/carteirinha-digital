@@ -23,7 +23,7 @@ const pass = computed(() => props.data.pass!)
         <h2 class="text-base font-extrabold">Motivo da recusa</h2>
         <span class="rounded-full bg-bad-light px-2.5 py-1 text-xs font-bold text-bad">Feedback da equipe</span>
       </div>
-      <p class="whitespace-pre-line rounded-xl bg-bad-light p-4 text-sm text-[#7a1f1f]">
+      <p class="whitespace-pre-line rounded-xl bg-bad-light p-4 text-sm text-[#7a1f1f] dark:text-red-100">
         {{ pass.admin_feedback || 'Nenhum motivo foi informado.' }}
       </p>
       <p class="mt-4 text-xs text-ink-soft">Solicitação enviada em: {{ formatDateTime(pass.created_at) }}</p>

@@ -58,7 +58,7 @@ async function submit(fd: FormData) {
         </div>
         <section class="rounded-2xl border border-bad/30 bg-bad-light p-4" aria-label="Motivo informado pela equipe">
           <h2 class="text-sm font-extrabold text-bad">Motivo informado pela equipe</h2>
-          <p class="mt-1 whitespace-pre-line text-sm text-[#7a1f1f]">{{ data.pass.admin_feedback || 'Nenhum motivo foi informado.' }}</p>
+          <p class="mt-1 whitespace-pre-line text-sm text-[#7a1f1f] dark:text-red-100">{{ data.pass.admin_feedback || 'Nenhum motivo foi informado.' }}</p>
         </section>
       </div>
       <StudentApplicationForm
