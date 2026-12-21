@@ -7,6 +7,12 @@ export default defineNuxtConfig({
   // SPA: a sessão vive em cookies HttpOnly e o relógio/offline dependem do cliente.
   // O servidor Nitro continua servindo /api/*.
   ssr: false,
+  nitro: {
+    prerender: {
+      // Gera o shell HTML estático em / para o Service Worker (navigateFallback) funcionar offline.
+      routes: ['/']
+    }
+  },
   experimental: {
     appManifest: false
   },
