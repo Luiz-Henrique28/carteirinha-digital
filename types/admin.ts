@@ -49,6 +49,7 @@ export interface AdminListResponse {
 }
 
 export interface AdminPassDetail {
+  active_semester?: string
   pass: {
     id: string
     semester: string

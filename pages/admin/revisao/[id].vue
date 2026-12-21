@@ -69,6 +69,9 @@ async function review(body: { status: 'APPROVED' | 'REJECTED'; admin_feedback?: 
 
       <ReviewActions
         :busy="busy"
+        :status="detail.pass.status"
+        :reviewed-at="detail.pass.reviewed_at"
+        :is-closed-semester="Boolean(detail.active_semester && detail.pass.semester !== detail.active_semester)"
         :error="actionError"
         @approve="review({ status: 'APPROVED' })"
         @reject="(feedback) => review({ status: 'REJECTED', admin_feedback: feedback })"

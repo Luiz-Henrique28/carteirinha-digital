@@ -40,12 +40,27 @@ export default defineEventHandler(async (event) => {
   // Verifica se o passe existe
   const { data: pass, error: findError } = await sb
     .from('semester_passes')
-    .select('id, status, user_id')
+    .select('id, status, user_id, semester')
     .eq('id', id)
     .maybeSingle()
 
   if (findError || !pass) {
     throw createError({ statusCode: 404, statusMessage: 'Solicitação não encontrada' })
+  }
+
+  const activeSemester = await getActiveSemester()
+  if (pass.semester !== activeSemester) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Não é possível alterar solicitações de um semestre encerrado'
+    })
+  }
+
+  if (pass.status === status) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: status === 'APPROVED' ? 'Esta solicitação já está aprovada' : 'Esta solicitação já está reprovada'
+    })
   }
 
   const now = new Date().toISOString()

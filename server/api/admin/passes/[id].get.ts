@@ -30,7 +30,8 @@ export default defineEventHandler(async (event) => {
   const ONE_HOUR = 60 * 60
   const docPaths = [pass.id_doc_path, pass.residence_doc_path, pass.enrollment_doc_path].filter(Boolean) as string[]
 
-  const [photoRes, docsRes] = await Promise.all([
+  const [activeSemester, photoRes, docsRes] = await Promise.all([
+    getActiveSemester(),
     pass.profiles.photo_path
       ? sb.storage.from('avatars').createSignedUrl(pass.profiles.photo_path, ONE_HOUR)
       : Promise.resolve({ data: null }),
@@ -45,6 +46,7 @@ export default defineEventHandler(async (event) => {
   })
 
   return {
+    active_semester: activeSemester,
     pass: {
       id: pass.id,
       semester: pass.semester,
