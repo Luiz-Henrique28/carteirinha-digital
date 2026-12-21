@@ -22,7 +22,7 @@ onMounted(() => {
         v-if="offlineReady"
         class="inline-flex items-center gap-1 rounded-full bg-ok-light px-2.5 py-1 text-xs font-bold text-ok"
       >
-        <Check :size="13" aria-hidden="true" /> Offline
+        <Check :size="13" aria-hidden="true" /> Salva offline
       </span>
     </div>
 
