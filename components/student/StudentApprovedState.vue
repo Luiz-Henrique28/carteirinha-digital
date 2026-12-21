@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, WifiOff } from 'lucide-vue-next'
+import { WifiOff } from 'lucide-vue-next'
 import type { CurrentPassResponse } from '~/types/pass'
 
 const props = defineProps<{ data: CurrentPassResponse }>()
@@ -13,17 +13,9 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto w-full max-w-[430px] space-y-4 px-4 pb-10">
-    <div class="flex items-end justify-between gap-2">
-      <div>
-        <p class="eyebrow">Carteirinha ativa</p>
-        <h1 class="mt-1 text-2xl font-extrabold">Olá, {{ firstName(data.profile.full_name) }}</h1>
-      </div>
-      <span
-        v-if="offlineReady"
-        class="inline-flex items-center gap-1 rounded-full bg-ok-light px-2.5 py-1 text-xs font-bold text-ok"
-      >
-        <Check :size="13" aria-hidden="true" /> Salva offline
-      </span>
+    <div>
+      <p class="eyebrow">Carteirinha ativa</p>
+      <h1 class="mt-1 text-2xl font-extrabold">Olá, {{ firstName(data.profile.full_name) }}</h1>
     </div>
 
     <div
