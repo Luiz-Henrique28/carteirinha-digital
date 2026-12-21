@@ -77,3 +77,12 @@ postman/carteirinha-auth.postman_collection.json
 ```
 
 Importe o arquivo no Postman e execute as requisições apontando para `http://localhost:3000`.
+
+---
+
+## 📋 Próximas Melhorias (Backlog)
+
+As melhorias planejadas pós-core e o plano de infraestrutura/deploy estão documentados em [ROADMAP.md](./ROADMAP.md), incluindo:
+- Card de **Lista de Presença de Hoje** diretamente em `/aluno` (para confirmar e cancelar presença dentro do PWA sem precisar voltar ao link do WhatsApp).
+- **Travas de frequência / Rate Limit geral** (incluindo proteção contra confirmações e cancelamentos repetidos na lista de presença).
+- Exportação/impressão de relatórios, limpeza de PDFs de semestres encerrados, termo LGPD e redefinição de senha pelo Admin.

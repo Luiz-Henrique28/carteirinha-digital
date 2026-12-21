@@ -26,6 +26,8 @@
 3. **Termo de consentimento LGPD no cadastro**: checkbox de ciência e consentimento no `/cadastro` para armazenamento dos documentos estudantis.
 4. **Limpeza de PDFs de semestres encerrados**: ação em `/admin/configuracoes` para apagar do bucket `documents` apenas os PDFs de semestres já finalizados (mantendo o histórico no banco e a foto 3x4).
 5. **Identidade institucional**: inclusão do brasão oficial da Prefeitura de Ferreiros - PE na carteirinha e no cabeçalho.
+6. **Card de Lista de Presença de Hoje dentro de `/aluno`**: exibir um card na tela do aluno (dentro do PWA) quando houver lista aberta no dia, permitindo confirmar ou cancelar a presença em 1 toque sem depender de reabrir o link enviado no WhatsApp.
+7. **Revisão geral de travas e rate limiting (anti-abuso)**: aplicar `rateLimit` e travas de frequência de uma só vez em todos os endpoints sensíveis ainda sem proteção — em especial `POST /api/presenca/[id]/confirmar` e `POST /api/presenca/[id]/cancelar` (evitar loop de confirmar/cancelar repetidamente), além de revisão geral das demais rotas de escrita.
 
 ## Problemas encontrados no PRD
 1. **Cookie JWT de 180 dias**: o JWT do Supabase expira em 1h por padrão (máx. configurável 1 semana no plano free). Solução: guardar access + refresh token em cookies HttpOnly e renovar no servidor.
