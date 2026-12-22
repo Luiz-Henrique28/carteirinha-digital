@@ -75,6 +75,7 @@ export default defineNuxtConfig({
     supabaseUrl: '', // NUXT_SUPABASE_URL
     supabaseAnonKey: '', // NUXT_SUPABASE_ANON_KEY
     supabaseServiceKey: '', // NUXT_SUPABASE_SERVICE_KEY (nunca expor ao cliente)
+    cronSecret: '', // NUXT_CRON_SECRET (ou CRON_SECRET na Vercel)
     public: {
       timezone: 'America/Sao_Paulo'
     }

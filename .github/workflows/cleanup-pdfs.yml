@@ -1,0 +1,34 @@
+name: Weekly PDF Cleanup & Keep-Alive
+
+on:
+  schedule:
+    # Toda segunda-feira às 03:00 (America/Sao_Paulo = 06:00 UTC)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simular sem apagar arquivos (true/false)'
+        required: false
+        default: 'true'
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger cleanup-pdfs endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Secrets APP_URL ou CRON_SECRET não configurados no GitHub."
+            exit 1
+          fi
+          URL="${APP_URL%/}/api/internal/cleanup-pdfs"
+          if [ "$DRY_RUN" = "true" ]; then
+            URL="${URL}?dryRun=true"
+          fi
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "$URL"
